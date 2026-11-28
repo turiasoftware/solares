@@ -9654,7 +9654,7 @@ function fuentes(){
   $('tFuentes').innerHTML='<thead><tr><th>Capa</th><th>Organismo</th><th>Servicio</th><th>¿Desde el navegador?</th><th>Licencia</th></tr></thead><tbody>'+MUNI.fuentes.map(f=>'<tr><td class="k" style="white-space:normal">'+esc(f.capa)+'</td><td>'+esc(f.org)+'</td><td><a href="'+f.url+'">'+esc(f.tipo)+'</a></td><td>'+esc(f.navegador)+'</td><td>'+esc(f.licencia)+'</td></tr>').join('')+'</tbody>';
   $('notas').innerHTML=['Los datos de cada solar se descargaron de estos servicios y van incrustados en la página: un artefacto no puede consultar servidores externos. Para estudiar otra parcela hay que precargar su entorno.','El motor de cálculo (motor.js) no contiene datos de ningún municipio. Cada municipio es un archivo de configuración (municipios/'+MUNI.id+'.json) con sus fuentes y su tabla de zonas; la habitabilidad y el CTE van en un perfil aparte (perfiles/cv-dc09.json).','La ortofoto, la cartografía catastral y el planeamiento se cargan en vivo por WMS (gratuitos, con atribución) cuando la página está alojada fuera de Claude. Dentro de Claude el navegador bloquea las imágenes de otros servidores y el plano usa solo los datos incrustados.'].concat(MUNI.notas||[]).map(x=>'<li>'+x+'</li>').join('');
 }
-let m0=IDX.municipios[0].id; try{const g=localStorage.getItem('solares-muni'); if(g&&IDX.municipios.some(x=>x.id===g&&x.datos)) m0=g;}catch(e){}
+let m0=IDX.municipios[0].id; try{const g=localStorage.getItem('solares-muni'); if(g&&IDX.municipios.some(x=>x.id===g&&x.datos)) m0=g;}catch(e){} try{const qm=new URLSearchParams(location.search).get('m'); if(qm&&IDX.municipios.some(x=>x.id===qm&&x.datos)) m0=qm;}catch(e){}
 pruebaRemoto();
 await cargaMuni(m0);
 })();
