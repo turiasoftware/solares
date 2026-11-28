@@ -8841,7 +8841,7 @@ figure{margin:0}
     if (S.aAtico > 0) filas.push({ p: 'Ático', uso: 'Viviendas', sc: S.aAtico, viv: T && T.atico ? T.atico.n : 0 });
     const sobre = filas.filter(f => !f.bajo).reduce((s, f) => s + f.sc, 0), bajo = filas.filter(f => f.bajo).reduce((s, f) => s + f.sc, 0);
     const nores = filas.filter(f => f.nores).reduce((s, f) => s + f.sc, 0);
-    return { filas, sobre, bajo, nores, viv: filas.reduce((s, f) => s + (f.viv || 0), 0), plazas: Ga ? Ga.plazasN : 0, permitido: S.techo.limite, pctNoRes: sobre ? nores / sobre : 0 };
+    return { filas, sobre, bajo, nores, viv: filas.reduce((s, f) => s + (f.viv || 0), 0), plazas: Ga ? (Ga.plazasN || 0) : 0, permitido: S.techo.limite, pctNoRes: sobre ? nores / sobre : 0 };
   }
 
   function dotacion(nViv, m2NoRes, muni, U, m2Res) {
@@ -9048,7 +9048,7 @@ function cabecera(){
   $('titulo').textContent=SITE.nombre; $('barraSub').textContent=MUNI.nombre+' · '+SITE.nombre;
   $('lede').textContent=(SITE.bld&&SITE.bld.length?'Parcela edificada de ':'Solar de ')+nf(R.G.A)+' m² ('+SITE.dn.uso.toLowerCase()+' según Catastro). '+(z?z.tipologia+'. ':'')+(S?(!(S.Hc>0)?(S.sinDato?'El plano no rotula aquí un número de plantas («'+S.sinDato.rot.join('», «')+'»): sin ese dato no hay volumen que estudiar.':'El plano no le asigna plantas en altura: no hay volumen que estudiar.'):S.origenPlantas==='defecto'?'Plantas sin leer en el plano: se toman '+S.N+' por defecto, con cornisa de '+nf(S.Hc,2)+' m.':S.origenPlantas==='panel'?'Con las '+S.N+' plantas fijadas en el panel, la cornisa queda a '+nf(S.Hc,2)+' m.':z&&z.motor&&z.motor.unifamiliar?'La zona admite '+S.N+' plantas y una cornisa de '+nf(S.Hc,2)+' m.':'El plano le asigna '+S.N+' plantas y una cornisa de '+nf(S.Hc,2)+' m.'):'');
   $('attr').textContent=TX('atribucion')||'Catastro (D.G. del Catastro) · PGOU (Ajuntament de València), CC BY 4.0';
-  const f=[]; if(S){ f.push([nf(R.G.A)+' m²','Superficie de parcela'],[S.Hc>0?S.N+(S.aAtico>0?' + ático':''):'—',S.Hc>0?'Plantas sobre rasante':'Plantas: el plano no las da'],[S.Hc>0?nf(S.Hc,2)+' m':'—','Altura de cornisa'],[S.Hc>0?nf(S.techo.limite)+' m²':'—','Techo máximo sobre rasante'],[S.Hc>0?Q.viv:'—','Viviendas del esquema'],[S.Hc>0?Q.plazas+' / '+Q.necesarias:'—',Q.unifamiliar?'Plazas en parcela / dotación':'Plazas del esquema / dotación']); }
+  const f=[]; if(S){ f.push([nf(R.G.A)+' m²','Superficie de parcela'],[S.Hc>0?S.N+(S.aAtico>0?' + ático':''):'—',S.Hc>0?'Plantas sobre rasante':'Plantas: el plano no las da'],[S.Hc>0?nf(S.Hc,2)+' m':'—','Altura de cornisa'],[S.Hc>0?nf(S.techo.limite)+' m²':'—','Techo máximo sobre rasante'],[S.Hc>0?Q.viv:'—','Viviendas del esquema'],[S.Hc>0?(Q.plazas==null?'—':Q.plazas)+' / '+(Q.necesarias==null?'—':Q.necesarias):'—',Q.unifamiliar?'Plazas en parcela / dotación':'Plazas del esquema / dotación']); }
   $('facts').innerHTML=f.map(x=>'<div class="fact"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('');
   $('cjMuni').textContent=MUNI.nombre+' ('+MUNI.provincia+')'; $('cjPlan').textContent=MUNI.planeamiento;
   $('cjPlano').textContent=SITE.nombre+(SITE.al&&SITE.al.length?': parcelario, alineaciones y sólido capaz':': parcelario, zonificación y sólido capaz'); $('cjSub').textContent='Ref. catastral '+SITE.rc+'. Cartografía descargada el '+DATOS.fecha.split('-').reverse().join('/')+'.';
@@ -9240,7 +9240,7 @@ function fProyecto(){ const Pr=R.Pr, b=$('bProy'); if(!Pr){ b.style.display='non
 function notaCalif(){ const g=R.G&&R.G.zona; if(!g||!SITE.vivo) return ''; const nomb=(MUNI.calificaciones||{})[g.califi.replace(/[0-9]+$/,'')]||'', cod=g.califi+(g.tipoca?'-'+g.tipoca:'');
   let t='<br>La capa municipal califica la parcela como <b>'+esc(cod)+'</b>'+(nomb?' ('+esc(nomb.toLowerCase())+')':'')+', '+esc(({SU:'suelo urbano',SUP:'suelo urbanizable programado',SUNP:'suelo urbanizable no programado',SNU:'suelo no urbanizable'})[g.clase]||g.clase)+', con origen '+esc(g.origen||'sin dato')+'.';
   if(g.origen&&g.origen!=='PGOU') t+=' El origen no es el plan general: hay un plan de desarrollo ('+esc(g.origen)+') con ordenanzas propias que no están cargadas y que pueden cambiar lo que sigue. <b>Sin comprobar.</b>';
-  if(g.cat&&!/Asentamiento|Ensanche|Edificaci|Unifamiliar|Industrias|Terciario/i.test(g.cat)) t+=' <b>Suelo dotacional o de sistemas</b> ('+esc(g.cat.toLowerCase())+(g.uso?', «'+esc(g.uso)+'»':'')+'): no es suelo residencial privado y el estudio de viviendas no aplica.';
+  if(g.cat&&/Servicio P|Transporte|Red Viaria|Espacios Libres|Educativo|Infraestructuras|Protecci|Dominio P|Defensa|Litoral/i.test(g.cat)) t+=' La capa la incluye en la categoría <b>«'+esc(g.cat)+'»</b>'+(g.uso?' (uso «'+esc(g.uso)+'»)':'')+': si es suelo dotacional o de sistemas, no es suelo residencial privado y el estudio de viviendas no aplica.';
   if(R.zona&&R.zona.generica) t+=' Esta zona todavía no tiene su ordenanza cargada: el estudio usa las plantas del plano y parámetros de tanteo, y todo lo que depende de la ordenanza queda <b>sin comprobar</b>.';
   return t; }
 function fNorma(){
