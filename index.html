@@ -8358,7 +8358,20 @@ figure{margin:0}
     if (esq) notas.push('En esquina conviene el núcleo en el ángulo interior con 3 o 4 viviendas por rellano; el esquema no lo comprueba.');
     return { r, c, fila: FILAS[r], col: COLS[c], celda: MATRIZ[r][c], recomendado: pasa ? 'pasante' : 'fachadas', esquema, pide, fachadas, notas, matriz: MATRIZ, filas: FILAS, cols: COLS, W, D };
   }
+  // con el esquema automático se prueba también el otro esquema: si el recomendado deja viviendas que no cumplen la DC-09 y el otro no, manda el otro
   function plantaTipo(G, S, zona, muni, perfil, U, opt) {
+    const pide = ['pasante', 'fachadas', 'libre'].includes(U.esquema) ? U.esquema : 'auto';
+    const T1 = plantaTipoE(G, S, zona, muni, perfil, U, opt);
+    if (pide !== 'auto' || !T1 || !T1.viv || !T1.encaje || !(T1.fach && T1.fach.post > 3)) return T1;
+    const malas = X => X.viv.filter(v => (v.dc || []).some(x => x.e === 'no')).length + ((X.dcEd || []).some(x => x.e === 'no') ? 1 : 0);
+    if (!malas(T1)) return T1;
+    const otro = T1.encaje.recomendado === 'pasante' ? 'fachadas' : 'pasante', T2 = plantaTipoE(G, S, zona, muni, perfil, Object.assign({}, U, { esquema: otro }), opt);
+    if (!T2 || !T2.viv || T2.n < T1.n || malas(T2) >= malas(T1)) return T1;
+    const E = T2.encaje; E.pide = 'auto'; E.coincide = false;
+    E.notas.push('Con ' + (otro === 'pasante' ? 'viviendas a una fachada' : 'viviendas pasantes') + ', como recomienda la matriz, ' + malas(T1) + ' de ' + T1.n + ' viviendas no cumplen la DC-09; con ' + (otro === 'pasante' ? 'viviendas pasantes' : 'viviendas a una fachada') + ' salen ' + T2.n + ' y ' + (malas(T2) ? malas(T2) + ' no cumplen' : 'todas cumplen') + ', así que el esquema usa estas.');
+    return T2;
+  }
+  function plantaTipoE(G, S, zona, muni, perfil, U, opt) {
     if (!S.huella || S.N < 2) return null;
     const F = ejesHuella(S.huella, S.tr, S.prefer), W = F.W, D = F.D, R = { F, W, D, avisos: [] };
     const hev = S.alt.base + S.alt.porPlanta * (S.N - 2) + (S.aAtico > 0 ? S.alt.porPlanta : 0);
@@ -8410,10 +8423,7 @@ figure{margin:0}
         const pasante = hayPost && nr === 0;
         const us = [];
         const vm = pasante ? D : (hayPost ? D / 2 : D);
-        // dos pasantes del estudio tipológico: la medianera entre ellas pasa por el eje del núcleo (2 por rellano), si no las descompensa
-        const corte = (esquema !== 'libre' && pasante && ns === 2) ? Math.max(W * 0.4, Math.min(W * 0.6, (core[0] + core[2]) / 2)) : null;
-        if (corte != null) us.push([0, 0, corte, vm], [corte, 0, W, vm]);
-        else for (let i = 0; i < ns; i++) us.push([W * i / ns, 0, W * (i + 1) / ns, vm]);
+        for (let i = 0; i < ns; i++) us.push([W * i / ns, 0, W * (i + 1) / ns, vm]);
         for (let i = 0; i < nr; i++) us.push([W * i / nr, D / 2, W * (i + 1) / nr, D]);
         // pasillo común del rellano a las viviendas que no tocan el núcleo: uno por cada lado
         const hueco = r => Math.max(0, r[0] - core[2], core[0] - r[2]) + Math.max(0, r[1] - core[3], core[1] - r[3]);
@@ -9079,7 +9089,8 @@ figure{margin:0}
         // con viviendas pasantes del estudio tipológico, el núcleo solo se desplaza si no empeora la DC-09 ni el número de viviendas
         const malas = X => X.viv.filter(v => (v.dc || []).some(x => x.e === 'no')).length, pas = T0.encaje && T0.encaje.aplicado === 'pasante' && T0.encaje.pide !== 'libre';
         const deseq = X => { const u = X.viv.map(v => v.util); return 1 - Math.min(...u) / Math.max(...u); };
-        const peor = X => pas && (X.n < T0.n || malas(X) > malas(T0) || (malas(X) === malas(T0) && deseq(X) > deseq(T0) + 0.15));
+        const otroEsq = X => !!(T0.encaje && X.encaje && T0.encaje.pide !== 'libre' && X.encaje.aplicado !== T0.encaje.aplicado);
+        const peor = X => otroEsq(X) || (pas && (X.n < T0.n || malas(X) > malas(T0) || (malas(X) === malas(T0) && deseq(X) > deseq(T0) + 0.15)));
         const sirve = T2 && T2.viv && !peor(T2);
         if (sirve) { T = T2; nec = nec0(); }
         Ga = garaje(G, S, T, zona, muni, perfil, U, nec);
