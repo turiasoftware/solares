@@ -88,7 +88,10 @@ a:hover{text-decoration:underline}
 .cajetin .k{font-size:12px;font-weight:600;color:var(--ink2)}
 .cajetin .v{font-size:15px;font-weight:600;letter-spacing:-.01em;line-height:1.25}
 .cajetin .s{font-size:12.5px;color:var(--ink2);line-height:1.35}
-.block{display:grid;gap:16px}
+.block{display:grid;gap:16px} .block{scroll-margin-top:96px}
+details.pleg{display:block} details.pleg>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px} details.pleg>summary::-webkit-details-marker{display:none} details.pleg>summary h2{margin:0} details.pleg>summary::after{content:'+';font:300 28px/1 var(--display,system-ui);color:var(--muted)} details.pleg[open]>summary::after{content:'−'} details.pleg[open]>summary{margin-bottom:16px} details.pleg>*:not(summary){margin-top:12px}
+.indice{max-width:1120px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:0 20px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch} .indice::-webkit-scrollbar{display:none} .indice a{flex:0 0 auto;font-size:13px;font-weight:600;text-decoration:none;color:var(--fg);background:rgba(118,118,128,.14);border-radius:999px;padding:6px 12px;white-space:nowrap} .indice a:active{background:var(--accent);color:#fff}
+.corta{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;cursor:pointer} .corta::after{content:''} .vermas{font:inherit;font-size:13px;font-weight:600;color:var(--accent);background:none;border:0;padding:2px 0;cursor:pointer;justify-self:start}
 .note{color:var(--muted);font-size:15px;max-width:72ch;margin:0}
 .tablewrap{overflow-x:auto;background:var(--card);border-radius:var(--r);box-shadow:var(--sombra)}
 table{border-collapse:collapse;width:100%;font-size:14.5px}
@@ -150,7 +153,8 @@ figure{margin:0}
 </style>
 </head>
 <body>
-<div class="barra"><div><b>Estudio de solares</b><span id="barraSub">Estudio previo</span></div></div>
+<div class="barra"><div><b>Estudio de solares</b><span id="barraSub">Estudio previo</span></div>
+  <nav class="indice" aria-label="Apartados"><a href="#mapbox">Plano</a><a href="#sParcela">Parcela</a><a href="#sNorma">Norma</a><a href="#sParam">Parámetros</a><a href="#sSolido">Volumen</a><a href="#b3D">3D</a><a href="#sTipo">Planta</a><a href="#sGar">Garaje</a><a href="#sEst">Estructura</a><a href="#sRes">Resumen</a></nav></div>
 <div class="wrap">
   <header>
     <div class="eyebrow" id="eyebrow">Estudio previo de solares</div>
@@ -191,17 +195,17 @@ figure{margin:0}
     <div class="mm" id="mm"><div class="mmw" id="mmw"></div><svg id="mmsol" xmlns="http://www.w3.org/2000/svg"><g id="mmsolg"></g></svg><svg id="mmsvg" xmlns="http://www.w3.org/2000/svg"></svg>
       <div class="mmb"><button type="button" id="mmMas" aria-label="Acercar">+</button><button type="button" id="mmMenos" aria-label="Alejar">−</button><button type="button" id="mmTodo" class="t">Todo</button><button type="button" id="mmSolar" class="t">Solar</button></div></div>
     <div class="mmc" id="mmCapas"></div><div class="legend" id="mmLey"></div><div class="note" id="mmInfo">Toca una parcela para ver su referencia y estudiarla.</div></section>
-  <section class="block"><h2>1. Parcela</h2><div class="tablewrap"><table id="tParcela"></table></div><div class="tablewrap"><table class="wide" id="tLados"></table></div></section>
+  <section class="block" id="sParcela"><h2>1. Parcela</h2><div class="tablewrap"><table id="tParcela"></table></div><details class="pleg"><summary><h3 style="margin:0">Linderos y fachadas</h3></summary><div class="tablewrap"><table class="wide" id="tLados"></table></div></details></section>
 
-  <section class="block"><h2>2. Normativa aplicable</h2><p class="note" id="nZona"></p><div class="tablewrap"><table class="wide" id="tNorma"></table></div></section>
+  <section class="block" id="sNorma"><h2>2. Normativa aplicable</h2><p class="note" id="nZona"></p><div class="tablewrap"><table class="wide" id="tNorma"></table></div></section>
 
   <section class="block" id="bProy" style="display:none"><h2>Proyecto en curso: ¿cumple?</h2><p class="note" id="nProy"></p><div class="veredicto" id="cProy"></div><figure class="plano" style="max-width:680px"><svg id="svgProy"></svg><figcaption id="capProy"></figcaption></figure><div class="tablewrap"><table id="tProy"></table></div><ul class="avisos" id="avProy"></ul></section>
 
-  <section class="block"><h2>Parámetros del estudio</h2>
+  <details class="block pleg" id="sParam"><summary><h2>Parámetros del estudio</h2></summary>
     <div class="panel" id="panel"></div>
-  </section>
+  </details>
 
-  <section class="block"><h2>3. Sólido capaz y techo edificable</h2>
+  <section class="block" id="sSolido"><h2>3. Sólido capaz y techo edificable</h2>
     <div class="duo"><figure class="plano"><svg id="svgSec"></svg><figcaption id="capSec"></figcaption></figure><div class="tablewrap"><table id="tSolido"></table></div></div>
     <ul class="avisos" id="avSolido"></ul>
   </section>
@@ -212,33 +216,33 @@ figure{margin:0}
     <div class="legend t3ley" id="t3Ley"></div>
   </section>
 
-  <section class="block"><h2>4. Planta tipo en esquema</h2>
+  <section class="block" id="sTipo"><h2>4. Planta tipo en esquema</h2>
     <p class="note" id="nTipo">Tres alternativas con los mismos parámetros. La que elijas pasa al garaje, a la estructura y al cuadro resumen.</p>
     <div id="encaje" class="encaje"></div>
     <div class="ops" id="ops"></div>
-    <div class="duo"><figure class="plano"><div class="tipoBtns" id="tipoBtns" hidden><button id="bEdita" aria-pressed="false">Mover tabiques</button><button id="bMueb" aria-pressed="true">Quitar muebles</button><button id="bResT" hidden>Restablecer</button></div><svg id="svgTipo"></svg><figcaption id="capTipo"></figcaption></figure><div style="display:grid;gap:16px;min-width:0"><div class="tablewrap"><table id="tTipo"></table></div><div class="tablewrap" id="wTipo2" style="display:none"><table id="tTipo2"></table></div></div></div>
+    <div class="duo"><figure class="plano"><div class="tipoBtns" id="tipoBtns" hidden><button id="bEdita" aria-pressed="false">Mover tabiques</button><button id="bMueb" aria-pressed="true">Quitar muebles</button><button id="bResT" hidden>Restablecer</button></div><div class="note" id="tipoMsg" hidden style="margin:0 0 8px;color:var(--sc)"></div><svg id="svgTipo"></svg><figcaption id="capTipo"></figcaption></figure><div style="display:grid;gap:16px;min-width:0"><div class="tablewrap"><table id="tTipo"></table></div><div class="tablewrap" id="wTipo2" style="display:none"><table id="tTipo2"></table></div></div></div>
     <div id="wDC" style="display:none;margin-top:16px"><h3 style="margin:0 0 8px">Comprobación con la DC-09</h3><p class="note" id="nDC"></p><div id="tDC"></div></div>
     <div id="wRel" style="display:none;margin-top:16px"><h3 style="margin:0 0 8px">Relieve y vistas al río</h3><p class="note" id="nRel"></p><div class="duo"><figure class="plano"><svg id="svgRel"></svg><figcaption id="capRel"></figcaption></figure><div class="tablewrap"><table id="tRel"></table></div></div></div>
     <ul class="avisos" id="avTipo"></ul>
   </section>
 
-  <section class="block"><h2>5. Garaje en sótano</h2>
-    <div class="duo"><figure class="plano"><svg id="svgGar"></svg><figcaption id="capGar"></figcaption></figure><div class="tablewrap"><table id="tGar"></table></div></div>
+  <section class="block" id="sGar"><h2>5. Garaje en sótano</h2>
+    <div class="duo"><figure class="plano"><svg id="svgGar"></svg><figcaption id="capGar"></figcaption></figure><div><div class="tablewrap"><table id="tGar"></table></div><details class="pleg" id="dGar2" style="margin-top:14px" hidden><summary><h3 style="margin:0">Medidas mínimas y norma que manda</h3></summary><div class="tablewrap"><table id="tGar2"></table></div></details></div></div>
     <ul class="avisos" id="avGar"></ul>
   </section>
 
-  <section class="block"><h2>6. Estructura y planta baja</h2>
+  <section class="block" id="sEst"><h2>6. Estructura y planta baja</h2>
     <div class="duo"><figure class="plano"><svg id="svgEst"></svg><figcaption id="capEst"></figcaption></figure><div class="tablewrap"><table id="tEst"></table></div></div>
     <ul class="avisos" id="avEst"></ul>
   </section>
 
-  <section class="block"><h2>7. Cuadro resumen</h2><div class="tablewrap"><table class="wide" id="tRes"></table></div></section>
+  <section class="block" id="sRes"><h2>7. Cuadro resumen</h2><div class="tablewrap"><table class="wide" id="tRes"></table></div></section>
 
-  <section class="block"><h2>Habitabilidad y CTE que condicionan el esquema</h2><p class="note" id="nPerfil"></p><div class="tablewrap"><table class="wide" id="tPerfil"></table></div></section>
+  <details class="block pleg"><summary><h2>Habitabilidad y CTE que condicionan el esquema</h2></summary><p class="note" id="nPerfil"></p><div class="tablewrap"><table class="wide" id="tPerfil"></table></div></details>
 
-  <section class="block"><h2>Fuentes de datos</h2><div class="tablewrap"><table class="wide" id="tFuentes"></table></div>
+  <details class="block pleg"><summary><h2>Fuentes de datos</h2></summary><div class="tablewrap"><table class="wide" id="tFuentes"></table></div>
     <ul class="src" id="notas"></ul>
-  </section>
+  </details>
 </div>
 
 <script>
@@ -8308,6 +8312,12 @@ figure{margin:0}
             const xa = Math.abs(x0 - pu) <= Math.abs(x1 - pu) ? x0 : x1 - wB, rb = atras ? [xa, bb[0], xa + wB, bb[0] + hB] : [xa, bb[1] - hB, xa + wB, bb[1]];
             if (R.F && R.F.poly && !rectIn(rb, R.F.poly)) continue; dq.r = atras ? [x0, bb[0] + hB, x1, bb[1]] : [x0, bb[0], x1, bb[1] - hB]; dq.sub = 'sencillo'; rooms.push({ t: 'B', r: rb, sub: 'baño' }); } }
       }
+      // sin huecos tontos: si entre una pieza interior y un muro, el núcleo, un patio u otra pieza queda menos de 1 m, la pieza se arrima (si por el otro lado está suelta) o se estira hasta tocar
+      for (const q of rooms) { if (q.t === 'P' || q.luz === 'f') continue;
+        const cabeQ = rr => rr[0] >= r[0] - 0.01 && rr[2] <= r[2] + 0.01 && rr[1] >= r[1] - 0.01 && rr[3] <= r[3] + 0.01 && !obst.some(o => solape(rr, o) > 0.03) && !rooms.some(o => o !== q && solape(rr, o.r) > 0.03) && (!R.F || !R.F.poly || pip([(rr[0] + rr[2]) / 2, (rr[1] + rr[3]) / 2], R.F.poly));
+        const hueco = s => { const mx = (q.r[0] + q.r[2]) / 2, my = (q.r[1] + q.r[3]) / 2; for (let g = 0.05; g <= 1.0001; g += 0.05) { if (macizo(s === 0 ? [q.r[0] - g, my] : s === 2 ? [q.r[2] + g, my] : s === 1 ? [mx, q.r[1] - g] : [mx, q.r[3] + g])) return Math.round((g - 0.05) * 100) / 100; } return -1; };
+        const conP = s => rooms.some(o => o.t === 'P' && (s % 2 === 0 ? Math.abs((s === 0 ? o.r[2] - q.r[0] : o.r[0] - q.r[2])) < 0.06 && Math.min(q.r[3], o.r[3]) - Math.max(q.r[1], o.r[1]) > 0.1 : Math.abs((s === 1 ? o.r[3] - q.r[1] : o.r[1] - q.r[3])) < 0.06 && Math.min(q.r[2], o.r[2]) - Math.max(q.r[0], o.r[0]) > 0.1));
+        for (const par of [[0, 2], [1, 3]]) for (const k of [0, 1]) { const s = par[k], op = par[1 - k], g = hueco(s); if (!(g > 0.04 && g <= 1)) continue; const eje = s % 2, dsp = (s < 2 ? -1 : 1) * g, sujeta = hueco(op) === 0 || conP(op), rr = q.r.slice(); rr[s] += dsp; if (!sujeta) rr[op] += dsp; if (cabeQ(rr)) q.r = rr; else if (!sujeta) { const r2 = q.r.slice(); r2[s] += dsp; if (cabeQ(r2)) q.r = r2; } } }
       v.ent = ent; v.entN = entN; v.rooms = rooms.filter(q => q.r[2] - q.r[0] > 0.3 && q.r[3] - q.r[1] > 0.3);
       const circ = Math.min(0.35, (pasL * wP + 2) / Math.max(1, v.util));
       v.int = { forma: tipo, nD, nObj, aPatio, pasL, circ, cocina, fach: Lf, porSup: v.tipo, uc, abajo: tipo !== 'post', corto };
@@ -9414,7 +9424,7 @@ const MM=(()=>{ let V=null, id='', capas=[], on={}, tocado=false, sel=null, P=nu
     $('mmMas').onclick=()=>zoom(0.6,W()/2,H()/2); $('mmMenos').onclick=()=>zoom(1/0.6,W()/2,H()/2); $('mmTodo').onclick=()=>{ encaja(MUNI.vivo.vistaTodo||MUNI.vivo.vista); coloca(); pide(); }; $('mmSolar').onclick=()=>alSolar(true);
     $('bVerMuni').onclick=()=>$('bMuni').scrollIntoView({block:'start',behavior:'smooth'}); window.addEventListener('resize',()=>{ if(V&&!$('bMuni').hidden){ coloca(); pide(); } }); }
   function alSolar(forzar){ if(!V||!SITE||!forzar) return V?marcas():0; tocado=true; V={cx:SITE.o[0]+SITE.w/2,cy:SITE.o[1]+SITE.h/2,m:Math.max(SITE.w/Math.max(50,W()),SITE.h/Math.max(50,H()))*2.2}; coloca(); pide(); }
-  async function init(){ const v=MUNI.vivo; $('bMuni').hidden=!(v&&v.vista); $('bVerMuni').hidden=!(v&&v.vista); if(!v||!v.vista) return; gestos(); if(id!==MUNI.id){ id=MUNI.id; tocado=false; sel=null; P=null; $('mmw').innerHTML=''; $('hMuni').textContent='Plano de '+(v.nombre||MUNI.nombre); $('mmInfo').textContent='Toca una parcela para ver su referencia y estudiarla.';
+  async function init(){ const v=MUNI.vivo; $('bMuni').hidden=true; $('bVerMuni').hidden=true; /* el plano de arriba ya hace lo mismo (botón del municipio y toque en cualquier parcela): este bloque solo carga los solares y las zonas */ if(!v||!v.vista) return; gestos(); if(id!==MUNI.id){ id=MUNI.id; tocado=false; sel=null; P=null; $('mmw').innerHTML=''; $('hMuni').textContent='Plano de '+(v.nombre||MUNI.nombre); $('mmInfo').textContent='Toca una parcela para ver su referencia y estudiarla.';
       const L=(IDX.wms||[]).concat(MUNI.wms||[]), por=i=>L.find(w=>w.id===i); capas=[]; if(por('ortoicv')||por('orto')) capas.push({id:'orto',n:'Ortofoto',w:por('ortoicv')||por('orto'),alt:por('ortoicv')?por('orto'):null}); for(const w of MUNI.wms||[]) capas.push({id:w.id,n:w.nombre.replace(/\s*\(.*$/,''),w}); if(v.plano) capas.push({id:'plano',n:'Zonas del plano de alineaciones'}); if(por('catastro')) capas.push({id:'catastro',n:'Catastro',w:por('catastro')}); if(v.solares) capas.push({id:'solares',n:'Solares'});
       on={catastro:true,plano:!!v.plano,solares:true}; for(const w of MUNI.wms||[]) on[w.id]=!v.plano; encaja(v.vista);
       $('mmCapas').innerHTML=capas.map(c=>'<button type="button" data-c="'+c.id+'" aria-pressed="'+!!on[c.id]+'">'+esc(c.n)+'</button>').join(''); $('mmCapas').querySelectorAll('button').forEach(b=>b.onclick=()=>{ const c=b.dataset.c; on[c]=!on[c]; b.setAttribute('aria-pressed',!!on[c]); const cv=[...$('mmw').children].find(e=>e._k==='plano'); if(cv) cv.style.display=on.plano?'':'none'; $('mmsol').style.display=on.solares?'':'none'; coloca(); pide(); });
@@ -9445,8 +9455,10 @@ function vialTxt(){ const V=SITE.vial; if(!V) return ''; return 'El plano de ali
       return 'El vial parte la finca en '+V.partes.length+' trozos. Ahora se estudia el del '+yo.pos+', de '+nf(R.G.A)+' m². '+ot.map(x=>'El del '+x.pos+', de '+nf(x.a)+' m², no se pierde: sigue siendo de la finca'+(pm?(x.a>=pm.supMin&&(!pm.circulo||x.ci>=pm.circulo)?' y llega a la parcela mínima de la zona ('+pm.supMin+' m²'+(pm.circulo?' y círculo de '+pm.circulo+' m; el suyo es de '+nf(x.ci,1)+' m':'')+')'+(pm.circulo&&x.ci-pm.circulo<1?', aunque por muy poco: con la precisión de la lectura del vial (unos 2 m) puede no llegar':'')+', así que se puede estudiar aparte':' pero no llega a la parcela mínima de la zona ('+pm.supMin+' m²'+(pm.circulo?' y círculo de '+pm.circulo+' m; el suyo es de '+nf(x.ci,1)+' m':'')+'): para edificarlo habría que agregarlo a una parcela vecina o regularizar linderos'):'')+'.').join(' '); })():'El estudio se hace sobre la parte que queda, '+nf(R.G.A)+' m².'):'No queda una parte edificable clara: el estudio se hace sobre la parcela entera y no vale sin revisar el plano.')+' Es una lectura automática del plano, con una precisión de unos 2 m: el trazado y el ancho del vial hay que comprobarlos en la hoja'+(V.hoja?' '+V.hoja:'')+'.'; }
 function calcula(encuadra){
   R=Motor.estudia(SITE,MUNI,PERFIL,U);
-  cabecera(); if(SITE.vial) $('lede').textContent+=' Atención: el plano dibuja un vial sobre la parcela (unos '+nf(SITE.vial.a)+' m²)'+(SITE.vial.bruta?'; se estudia '+(SITE.vial.partes&&SITE.vial.partes.length>1?'el trozo '+SITE.vial.partes[SITE.vial.sel||0].pos+', de ':'la parte que queda, ')+nf(R.G.A)+' m²'+(SITE.vial.partes&&SITE.vial.partes.length>1?' (el otro se puede elegir en la tabla de la parcela).':'.'):'.'); mapa(encuadra); fParcela(); fNorma(); fProyecto(); panel(); fSolido(); fTipo(); T3.pinta(); fGaraje(); fEstructura(); fResumen(); document.querySelectorAll('svg').forEach(fixVars);
+  cabecera(); if(SITE.vial) $('lede').textContent+=' Atención: el plano dibuja un vial sobre la parcela (unos '+nf(SITE.vial.a)+' m²)'+(SITE.vial.bruta?'; se estudia '+(SITE.vial.partes&&SITE.vial.partes.length>1?'el trozo '+SITE.vial.partes[SITE.vial.sel||0].pos+', de ':'la parte que queda, ')+nf(R.G.A)+' m²'+(SITE.vial.partes&&SITE.vial.partes.length>1?' (el otro se puede elegir en la tabla de la parcela).':'.'):'.'); mapa(encuadra); fParcela(); fNorma(); fProyecto(); panel(); fSolido(); fTipo(); T3.pinta(); fGaraje(); fEstructura(); fResumen(); document.querySelectorAll('svg').forEach(fixVars); acorta();
 }
+// las notas y pies largos se quedan en dos líneas; se abren al tocarlos
+function acorta(){ document.querySelectorAll('p.note, figcaption').forEach(e=>{ if(e.id==='bmsg'||e.closest('#bMuni')) return; const largo=(e.textContent||'').length>230; if(!largo){ e.classList.remove('corta'); return; } if(!e._ab) e.classList.add('corta'); if(!e._cl){ e._cl=1; e.title='Toca para ver el texto entero'; e.addEventListener('click',ev=>{ if(ev.target.closest('a,button')) return; e._ab=!e._ab; e.classList.toggle('corta',!e._ab); }); } }); }
 
 /* ---------- cabecera ---------- */
 function cabecera(){
@@ -9862,28 +9874,51 @@ const claveMov=()=>MUNI.id+'|'+SITE.rc+'|'+(SITE.vial?SITE.vial.sel||0:0)+'|'+(U
 function aplicaMov(T){ const k=claveMov(), g=MOV.get(k); if(!g) return false; if(g.length!==T.viv.length||g.some((l,i)=>l.length!==(T.viv[i].rooms||[]).length||l.some((x,j)=>x.t!==T.viv[i].rooms[j].t))){ MOV.delete(k); return false; } T.viv.forEach((v,i)=>v.rooms.forEach((q,j)=>{ q.r=g[i][j].r.slice(); })); Motor.dcTipo(T,PERFIL); return true; }
 function guardaMov(T){ MOV.set(claveMov(),T.viv.map(v=>(v.rooms||[]).map(q=>({t:q.t,r:q.r.slice()})))); }
 function pintaTipo(){ const T=R.T; if(!T||!T.viv||T.unifamiliar) return; $('svgTipo').innerHTML=dibTipo(T,R.Es,''); fixVars($('svgTipo')); }
-function botonesTipo(){ const b=$('tipoBtns'), T=R.T, ok=!!(T&&T.viv&&!T.unifamiliar); b.hidden=!ok; if(!ok) return; $('bEdita').setAttribute('aria-pressed',editaT); $('bEdita').textContent=editaT?'Terminar':'Mover tabiques'; $('bMueb').setAttribute('aria-pressed',mueblesT); $('bMueb').textContent=mueblesT?'Quitar muebles':'Amueblar'; $('bResT').hidden=!MOV.has(claveMov()); $('svgTipo').style.touchAction=editaT?'none':''; $('svgTipo').style.cursor=editaT?'move':''; }
-function editaIni(){ const sv=$('svgTipo'); if(sv._ed) return; sv._ed=1; let d=null;
+function botonesTipo(){ const b=$('tipoBtns'), T=R.T, ok=!!(T&&T.viv&&!T.unifamiliar); b.hidden=!ok; if(!ok) return; $('bEdita').setAttribute('aria-pressed',editaT); $('bEdita').textContent=editaT?'Terminar':'Mover tabiques y piezas'; $('bMueb').setAttribute('aria-pressed',mueblesT); $('bMueb').textContent=mueblesT?'Quitar muebles':'Amueblar'; $('bResT').hidden=!MOV.has(claveMov()); $('svgTipo').style.touchAction=editaT?'none':''; $('svgTipo').style.cursor=editaT?'move':''; }
+function editaIni(){ const sv=$('svgTipo'); if(sv._ed) return; sv._ed=1; let d=null, tm=0;
   $('bEdita').onclick=()=>{ editaT=!editaT; botonesTipo(); pintaTipo(); }; $('bMueb').onclick=()=>{ mueblesT=!mueblesT; botonesTipo(); pintaTipo(); fDC(R.T); }; $('bResT').onclick=()=>{ MOV.delete(claveMov()); calcula(false); };
   const pt=e=>{ const m=sv.getScreenCTM(); if(!m) return null; const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse()); return [p.x,R.T.F.D-p.y]; };
-  sv.addEventListener('pointerdown',e=>{ if(!editaT||!R.T||!R.T.viv) return; const p=pt(e); if(!p) return; const tol=e.pointerType==='mouse'?.35:.7; let b=null;
+  const dice=t=>{ const e=$('tipoMsg'); if(!e) return; e.textContent=t; e.hidden=!t; clearTimeout(tm); if(t) tm=setTimeout(()=>{ e.hidden=true; },5000); };
+  const pisa=(p,q)=>Math.min(p[2],q[2])-Math.max(p[0],q[0])>.04&&Math.min(p[3],q[3])-Math.max(p[1],q[1])>.04, fijos=()=>[R.T.core].concat(R.T.patios||[]).filter(Boolean), poly=()=>R.T.F.poly;
+  const suelta=q=>q.t!=='P'&&q.t!=='V'&&q.luz!=='f'; // baño, aseo, cocina o dormitorio a patio: se mueven enteros
+  // ¿cabe ahí la pieza qi? Dentro de la vivienda y del edificio y sin pisar otra pieza, el pasillo, el núcleo ni un patio
+  const cabe=(v,qi,rr,salvo)=>rr[0]>=v.r[0]-.01&&rr[2]<=v.r[2]+.01&&rr[1]>=v.r[1]-.01&&rr[3]<=v.r[3]+.01&&!fijos().some(o=>pisa(rr,o))&&!v.rooms.some((o,k)=>k!==qi&&!(salvo&&salvo.has(k))&&pisa(rr,o.r))&&(!poly()||Motor.pip([(rr[0]+rr[2])/2,(rr[1]+rr[3])/2],poly()));
+  // ¿hay algo macizo en ese punto? Fuera del edificio o de la vivienda, núcleo, patio u otra pieza (el pasillo no cuenta)
+  const mac=(v,qi,p)=>(poly()&&!Motor.pip(p,poly()))||p[0]<v.r[0]||p[0]>v.r[2]||p[1]<v.r[1]||p[1]>v.r[3]||fijos().some(o=>p[0]>o[0]&&p[0]<o[2]&&p[1]>o[1]&&p[1]<o[3])||v.rooms.some((o,k)=>k!==qi&&o.t!=='P'&&p[0]>o.r[0]&&p[0]<o.r[2]&&p[1]>o.r[1]&&p[1]<o.r[3]);
+  // hueco libre desde el lado s (0 izq., 1 abajo, 2 der., 3 arriba) hasta lo primero macizo; -1 si no hay nada a menos de 1 m
+  const hueco=(v,qi,s,tope)=>{ const r=v.rooms[qi].r, mx=(r[0]+r[2])/2, my=(r[1]+r[3])/2; for(let g=.05;g<=(tope||1)+.0001;g+=.05){ if(mac(v,qi,s===0?[r[0]-g,my]:s===2?[r[2]+g,my]:s===1?[mx,r[1]-g]:[mx,r[3]+g])) return +(g-.05).toFixed(2); } return -1; };
+  const alPasillo=(v,qi)=>{ const r=v.rooms[qi].r; return v.rooms.some(o=>o.t==='P'&&Math.min(r[2],o.r[2])-Math.max(r[0],o.r[0])>-.06&&Math.min(r[3],o.r[3])-Math.max(r[1],o.r[1])>-.06); };
+  sv.addEventListener('pointerdown',e=>{ if(!editaT||!R.T||!R.T.viv) return; const p=pt(e); if(!p) return; const tol=e.pointerType==='mouse'?.3:.55; let b=null;
     R.T.viv.forEach((v,vi)=>(v.rooms||[]).forEach((q,qi)=>{ if(q.t==='P'||q.t==='V') return; const r=q.r; for(let s=0;s<4;s++){ if(Math.abs(r[s]-v.r[s])<.08) continue; const hz=s%2===1, dist=Math.abs((hz?p[1]:p[0])-r[s]), a0=hz?r[0]:r[1], a1=hz?r[2]:r[3], t=hz?p[0]:p[1]; if(dist<tol&&t>a0-.15&&t<a1+.15&&(!b||dist<b.d)) b={d:dist,vi,qi,s,hz,c:r[s]}; } }));
-    if(!b) return; const v=R.T.viv[b.vi], br=v.rooms[b.qi].r, b0=b.hz?br[0]:br[1], b1=b.hz?br[2]:br[3], grupo=[];
-    v.rooms.forEach((q,qi)=>{ if(q.t==='P'||q.t==='V') return; for(let s=b.hz?1:0;s<4;s+=2) if(Math.abs(q.r[s]-b.c)<.08){ const a0=b.hz?q.r[0]:q.r[1], a1=b.hz?q.r[2]:q.r[3]; if(qi===b.qi||Math.min(a1,b1)-Math.max(a0,b0)>.2) grupo.push([qi,s]); } });
-    d={b,grupo,v}; try{ sv.setPointerCapture(e.pointerId); }catch(_){} e.preventDefault(); });
-  sv.addEventListener('pointermove',e=>{ if(!d) return; const p=pt(e); if(!p) return; const v=d.v; let c=Math.round((d.b.hz?p[1]:p[0])*20)/20;
+    // dentro de una pieza interior y lejos de sus lados: se arrastra la pieza entera
+    let pz=null; R.T.viv.forEach((v,vi)=>(v.rooms||[]).forEach((q,qi)=>{ if(suelta(q)&&p[0]>q.r[0]+.25&&p[0]<q.r[2]-.25&&p[1]>q.r[1]+.25&&p[1]<q.r[3]-.25) pz={v,qi}; }));
+    if(pz&&(!b||b.d>.2||b.vi!==R.T.viv.indexOf(pz.v)||b.qi!==pz.qi)){ d={pieza:1,v:pz.v,qi:pz.qi,p0:p,r0:pz.v.rooms[pz.qi].r.slice(),todo:pz.v.rooms.map(q=>q.r.slice())}; }
+    else { if(!b) return; const v=R.T.viv[b.vi], br=v.rooms[b.qi].r, b0=b.hz?br[0]:br[1], b1=b.hz?br[2]:br[3], grupo=[];
+      v.rooms.forEach((q,qi)=>{ if(q.t==='P'||q.t==='V') return; for(let s=b.hz?1:0;s<4;s+=2) if(Math.abs(q.r[s]-b.c)<.08){ const a0=b.hz?q.r[0]:q.r[1], a1=b.hz?q.r[2]:q.r[3]; if(qi===b.qi||Math.min(a1,b1)-Math.max(a0,b0)>.2) grupo.push([qi,s]); } });
+      d={b,grupo,v,todo:v.rooms.map(q=>q.r.slice())}; }
+    try{ sv.setPointerCapture(e.pointerId); }catch(_){} e.preventDefault(); });
+  sv.addEventListener('pointermove',e=>{ if(!d) return; const p=pt(e); if(!p) return; const v=d.v, pinta=()=>{ d.mov=true; if(!d.raf) d.raf=requestAnimationFrame(()=>{ if(d) d.raf=0; pintaTipo(); }); };
+    if(d.pieza){ const q=v.rooms[d.qi], dx=Math.round((p[0]-d.p0[0])*20)/20, dy=Math.round((p[1]-d.p0[1])*20)/20, r0=d.r0, en=(a,b)=>[r0[0]+a,r0[1]+b,r0[2]+a,r0[3]+b];
+      for(const rr of [en(dx,dy),en(dx,q.r[1]-r0[1]),en(q.r[0]-r0[0],dy)]) if(cabe(v,d.qi,rr)){ q.r=rr; pinta(); break; } return; }
+    let c=Math.round((d.b.hz?p[1]:p[0])*20)/20;
     for(const [qi,s] of d.grupo){ const r=v.rooms[qi].r, o=r[(s+2)%4]; c=s<2?Math.min(c,o-1.2):Math.max(c,o+1.2); } const lim=d.b.hz?[v.r[1],v.r[3]]:[v.r[0],v.r[2]]; c=Math.max(lim[0],Math.min(lim[1],c));
-    // una pieza no puede montarse sobre otra (ni sobre el pasillo, el núcleo o un patio): si el movimiento lo provoca, no se aplica
-    const antes=d.grupo.map(([qi,s])=>v.rooms[qi].r[s]), enG=new Set(d.grupo.map(g=>g[0])); for(const [qi,s] of d.grupo) v.rooms[qi].r[s]=c;
-    const pisa=(p,q)=>Math.min(p[2],q[2])-Math.max(p[0],q[0])>.04&&Math.min(p[3],q[3])-Math.max(p[1],q[1])>.04, fijos=[R.T.core].concat(R.T.patios||[]).filter(Boolean);
-    if(d.grupo.some(([qi])=>v.rooms.some((o,k)=>k!==qi&&!enG.has(k)&&pisa(v.rooms[qi].r,o.r))||fijos.some(o=>pisa(v.rooms[qi].r,o)))){ d.grupo.forEach(([qi,s],k)=>{ v.rooms[qi].r[s]=antes[k]; }); return; }
-    d.mov=true; if(!d.raf) d.raf=requestAnimationFrame(()=>{ if(d) d.raf=0; pintaTipo(); }); });
-  const fin=()=>{ if(!d) return; const m=d.mov; d=null; if(m){ guardaMov(R.T); Motor.dcTipo(R.T,PERFIL); pintaTipo(); fDC(R.T); botonesTipo(); } }; sv.addEventListener('pointerup',fin); sv.addEventListener('pointercancel',fin); }
+    // elástico: lo que el tabique encuentra por delante se empuja si es una pieza interior con sitio; si no, el tabique no pasa
+    const antes=v.rooms.map(q=>q.r.slice()), enG=new Set(d.grupo.map(g=>g[0])), atras=()=>{ v.rooms.forEach((q,k)=>{ q.r=antes[k]; }); }; for(const [qi,s] of d.grupo) v.rooms[qi].r[s]=c;
+    let vale=true; for(const [qi,s] of d.grupo){ const r=v.rooms[qi].r; if(fijos().some(o=>pisa(r,o))){ vale=false; break; }
+      for(let k=0;k<v.rooms.length&&vale;k++){ const o=v.rooms[k]; if(k===qi||enG.has(k)||!pisa(r,o.r)) continue; if(!suelta(o)){ vale=false; break; }
+        const eje=s%2, mas=s>=2, dsp=mas?r[s]-o.r[eje]:r[s]-o.r[eje+2], rr=o.r.slice(); rr[eje]+=dsp; rr[eje+2]+=dsp; if(cabe(v,k,rr,enG)) o.r=rr; else vale=false; } if(!vale) break; }
+    if(!vale){ atras(); return; } pinta(); });
+  const fin=()=>{ if(!d) return; const D=d; d=null; if(!D.mov) return; const v=D.v;
+    // al soltar no quedan huecos tontos: lo que esté a menos de 1 m de un muro, del núcleo, de un patio o de otra pieza se arrima (pieza) o se estira (tabique) hasta tocar
+    if(D.pieza){ const q=v.rooms[D.qi]; for(const par of [[0,2],[1,3]]){ const g=par.map(s=>hueco(v,D.qi,s,1.6)), k=g[0]>0&&(g[1]<=0||g[0]<=g[1])?0:g[1]>0?1:-1; if(k<0||g[0]===0||g[1]===0) continue; const s=par[k], eje=s%2, dsp=(s<2?-1:1)*g[k], rr=q.r.slice(); rr[eje]+=dsp; rr[eje+2]+=dsp; if(cabe(v,D.qi,rr)) q.r=rr; }
+      const ap=[0,1,2,3].filter(s=>hueco(v,D.qi,s)===0).length; if(!ap&&!alPasillo(v,D.qi)){ v.rooms.forEach((o,k)=>{ o.r=D.todo[k]; }); dice('Esa pieza no puede quedar suelta: tiene que apoyarse en un muro, en el núcleo, en un patio o en otra pieza. Vuelve a su sitio.'); } else if(ap<1){ dice('La pieza da al pasillo pero no se apoya en nada: arrímala a un muro.'); } else dice(''); }
+    else for(const [qi,s] of D.grupo){ if(!suelta(v.rooms[qi])) continue; const g=hueco(v,qi,s); if(g>0.04&&g<=1){ const rr=v.rooms[qi].r.slice(); rr[s]+=(s<2?-1:1)*g; if(cabe(v,qi,rr)) v.rooms[qi].r=rr; } }
+    guardaMov(R.T); Motor.dcTipo(R.T,PERFIL); pintaTipo(); fDC(R.T); botonesTipo(); }; sv.addEventListener('pointerup',fin); sv.addEventListener('pointercancel',fin); }
 // inodoro del estudio: cisterna de 0,40 × 0,18 contra la pared y taza de 0,36 con media elipse; 0,62 m desde la pared
 function inodoroPts(cx,cy,g){ const a=g*Math.PI/180, Q=(x,y)=>[cx+x*Math.cos(a)-y*Math.sin(a),cy+x*Math.sin(a)+y*Math.cos(a)], taza=[Q(.18,.18)]; for(let i=0;i<=24;i++) taza.push(Q(.18*Math.cos(Math.PI*i/24),.40+.22*Math.sin(Math.PI*i/24))); taza.push(Q(-.18,.18)); return [[Q(-.2,0),Q(.2,0),Q(.2,.18),Q(-.2,.18)],taza]; }
 /* Muebles y aparatos de una pieza, en línea fina. Devuelve {h: dibujo, z: zona libre para el rótulo, ok, txt} en coordenadas de la planta.
    u: a lo ancho de la pieza; d: fondo, desde la fachada (o desde el fondo de la pieza interior) hacia el pasillo */
-function muebles(F,v,q){ const r=q.r, f=q.luz==='f', porY0=f?Math.abs(r[1]-v.r[1])<.15&&v.int.forma!=='post':v.int.forma==='post', mg=(c,lim,fa)=>fa?.3:(Math.abs(c-lim[0])<.08||Math.abs(c-lim[1])<.08)?.25:.05, I=[r[0]+mg(r[0],[v.r[0],v.r[2]]),r[1]+mg(r[1],[v.r[1],v.r[3]],f&&porY0),r[2]-mg(r[2],[v.r[0],v.r[2]]),r[3]-mg(r[3],[v.r[1],v.r[3]],f&&!porY0)];
+function muebles(F,v,q){ const r=q.r, f=q.luz==='f', porY0=f?Math.abs(r[1]-v.r[1])<.15&&v.int.forma!=='post':v.int.forma==='post', mg=(c,lim,fa,tot)=>fa?.3:(Math.abs(c)<.08||Math.abs(c-tot)<.08)?.25:(Math.abs(c-lim[0])<.08||Math.abs(c-lim[1])<.08)?.13:.05, I=[r[0]+mg(r[0],[v.r[0],v.r[2]],0,F.W),r[1]+mg(r[1],[v.r[1],v.r[3]],f&&porY0,F.D),r[2]-mg(r[2],[v.r[0],v.r[2]],0,F.W),r[3]-mg(r[3],[v.r[1],v.r[3]],f&&!porY0,F.D)]; // medianera 0,25; separación entre viviendas, media pared; tabique, 0,05
   if(F.poly) for(let k=0;k<30;k++){ const fu=(x,y)=>!Motor.pip([x,y],F.poly), iz=fu(I[0]-.22,I[1]+.1)||fu(I[0]-.22,I[3]-.1), de=fu(I[2]+.22,I[1]+.1)||fu(I[2]+.22,I[3]-.1); if(!iz&&!de) break; if(iz) I[0]+=.1; if(de) I[2]-=.1; }
   const W=I[2]-I[0], H=I[3]-I[1]; if(W<1.1||H<1.1) return {h:'',z:W>.6&&H>.6?I:null,ok:true,txt:''};
   const A=(u0,d0,u1,d1)=>porY0?[I[0]+u0,I[1]+d0,I[0]+u1,I[1]+d1]:[I[0]+u0,I[3]-d1,I[0]+u1,I[3]-d0], P=(u,d)=>porY0?[I[0]+u,I[1]+d]:[I[0]+u,I[3]-d], ln=.03;
@@ -9908,7 +9943,7 @@ function muebles(F,v,q){ const r=q.r, f=q.luz==='f', porY0=f?Math.abs(r[1]-v.r[1
   else if(q.t==='B'){ const aseo=q.sub==='aseo';
     if(aseo){ if(H>=W){ h=wc(W/2,0,'+d')+caja(0,H-.9,.4,H-.45); ok=W>=.8-.01&&H>=1.32-.01; } else { h=wc(0,H/2,'+u')+caja(W-.9,0,W-.45,.4); ok=H>=.8-.01&&W>=1.32-.01; } txt='inodoro y lavabo'; }
     else if(Math.max(W,H)<2.4-.01){ const t=W>H, Sh=Math.min(W,H), Lg=Math.max(W,H), cj=(a0,b0,a1,b1)=>t?caja(b0,a0,b1,a1):caja(a0,b0,a1,b1); // baño corto: ducha en la esquina, inodoro a su lado contra el fondo y lavabo junto a la puerta
-      h=cj(0,0,.8,.8)+(t?wc(0,Sh-.4,'+u'):wc(Sh-.4,0,'+d'))+cj(0,Lg-.5,.8,Lg); ok=Sh>=1.6-.02&&Lg>=1.9-.02; txt='baño corto: ducha de 0,80 × 0,80 en la esquina, inodoro al fondo y lavabo de 0,80, con '+nf(Lg-1.3,2)+' m libres ante la ducha'; }
+      const sw=Math.max(.7,Math.min(.8,Sh-.8)); h=cj(0,0,sw,.8)+(t?wc(0,Sh-.4,'+u'):wc(Sh-.4,0,'+d'))+cj(0,Lg-.5,.8,Lg); ok=Sh>=1.5-.01&&Lg>=1.9-.02; txt='baño corto: ducha de '+nf(sw,2)+' × 0,80 en la esquina, inodoro al fondo y lavabo de 0,80, con '+nf(Lg-1.3,2)+' m libres ante la ducha'; }
     else if(H>=W){ const paso=W-.62; h=caja(0,0,W,.8)+'<path d="M'+A(0,0,W,.8)[0]+' '+Yv(F,A(0,0,W,.8)[1])+'L'+A(0,0,W,.8)[2]+' '+Yv(F,A(0,0,W,.8)[3])+'" stroke="'+NEGRO+'" stroke-width=".02"/>';
       if(H>=2.4-.01){ h+=caja(0,.8,.5,1.6)+wc(0,Math.max(2.0,Math.min(H-.4,2.1)),'+u'); ok=paso>=.7-.01; txt='ducha de pared a pared, lavabo de 0,80 e inodoro, con '+nf(paso,2)+' m de paso'; }
       else { const p2=W-1.12; h+=caja(0,.9,.5,1.7)+wc(W,1.35,'-u'); ok=p2>=.7-.01&&H>=1.75; txt='ducha, lavabo e inodoro enfrentados, con '+nf(p2,2)+' m de paso'; } }
@@ -9944,7 +9979,7 @@ function dibTipo(T,E,suf){ const F=T.F, gr=suf==='', mT=.10, mS=.25, pt=p=>p[0].
   if(gr){ T.viv.forEach(v=>{ v.mob=[]; for(const q of (v.rooms||[])){ const k=q.t==='B'&&q.sub==='aseo'?'A':q.t; if(!NOMP[k]) continue; const w=q.r[2]-q.r[0]-.1, d=q.r[3]-q.r[1]-(q.luz==='f'?.35:.1); let zr=q.r;
         if(mueblesT&&v.int){ let m=null; try{ m=muebles(F,v,q); }catch(e){ m=null; } if(m){ h+='<g clip-path="url(#cpT)">'+m.h+'</g>'; if(m.txt) v.mob.push({k:(q.t==='B'?(q.sub==='aseo'?'Aseo':'Baño'):q.t==='D'?'Dormitorio':q.t==='K'?'Cocina':'Estar')+' amueblado',v:m.txt,e:m.ok?'ok':'no'}); if(q.t==='B'){ continue; } zr=m.z; } }
         if(zr) h+=rotulo(F,zr,k==='E'&&!(v.rooms||[]).some(x=>x.t==='K')?['Estar-comedor-cocina','Estar y cocina','Estar']:NOMP[k],nf(Math.max(0,w)*Math.max(0,d),1)+' m²'); } });
-    if(editaT){ h+='<g clip-path="url(#cpT)">'; T.viv.forEach(v=>{ for(const q of (v.rooms||[])) if(q.t!=='P'&&q.t!=='V') h+=rc(F,q.r,'none','#0071e3',.07,'.3 .2'); }); h+='</g>'; }
+    if(editaT){ h+='<g clip-path="url(#cpT)">'; T.viv.forEach(v=>{ for(const q of (v.rooms||[])) if(q.t!=='P'&&q.t!=='V') h+=rc(F,q.r,q.luz==='f'?'none':'rgba(0,113,227,.10)','#0071e3',.07,'.3 .2'); }); h+='</g>'; }
     for(const p of T.patios) h+=rotulo(F,p,['Patio'],nf(p[2]-p[0],2)+' × '+nf(p[3]-p[1],2));
     h+=anota(F,F.frente.nombre?F.frente.nombre:'Fachada principal',T.fach.post>3?'Fachada posterior':'Lindero posterior'); }
   else T.viv.forEach(v=>{ const i=v.int||{}, u=i.uc!=null?i.uc:(v.r[0]+v.r[2])/2, bajo=i.abajo!=null?i.abajo:v.r[1]<.1, vv=bajo?v.r[1]+.8:v.r[3]-1.9; h+='<text x="'+Math.max(1.4,Math.min(F.W-1.4,u)).toFixed(2)+'" y="'+Yv(F,vv).toFixed(2)+'" font-size="1.5" font-family="'+FD+'" font-weight="700" text-anchor="middle" fill="'+NEGRO+'" stroke="#fff" stroke-width=".4" paint-order="stroke">'+v.tipo+'</text>'; });
@@ -10097,7 +10132,7 @@ function fTipo(){
     $('avTipo').innerHTML=T.avisos.concat(['No se distribuye la vivienda: programa y piezas quedan para el proyecto, con la DC-09.']).map(a=>'<li>'+av(a)+'</li>').join(''); return; } if(!T||!T.viv){ sv.innerHTML=''; $('ops').innerHTML=''; $('tTipo').innerHTML='<tbody><tr><td>'+(T?'Sin distribución viable con estos parámetros.':'La zona o el volumen no permiten plantas de vivienda.')+'</td></tr></tbody>'; $('capTipo').textContent=''; $('avTipo').innerHTML=(T?T.avisos:[]).map(a=>'<li>'+av(a)+'</li>').join(''); return; }
   const F=T.F; marco(sv,F); aplicaMov(T); const h=dibTipo(T,R.Es,''); fEncaje(T); opciones();
   sv.innerHTML=h; editaIni(); botonesTipo();
-  $('capTipo').textContent='Planta tipo en esquema, a escala. En gris, los muros cortados: fachadas, separaciones entre viviendas, núcleo y tabiques. Cada pieza lleva su nombre y su superficie útil. El círculo numerado marca la puerta de cada vivienda. Cuadros grises: pilares. Línea de trazo y punto: crujías. Con «Mover tabiques» se arrastran los lados de cada pieza y la DC-09 se vuelve a comprobar; los muebles y aparatos son orientativos.';
+  $('capTipo').textContent='Planta tipo en esquema, a escala. En gris, los muros cortados: fachadas, separaciones entre viviendas, núcleo y tabiques. Cada pieza lleva su nombre y su superficie útil. El círculo numerado marca la puerta de cada vivienda. Cuadros grises: pilares. Línea de trazo y punto: crujías. Con «Mover tabiques y piezas» se arrastran los lados de cada pieza; los baños, aseos y cocinas interiores (en azul) se arrastran enteros. Un tabique empuja la pieza que tiene delante, y al soltar, una pieza que queda a menos de 1,60 m de un muro se arrima a él, y un tabique a menos de 1 m se estira hasta tocarlo. La DC-09 se vuelve a comprobar; los muebles y aparatos son orientativos.';
   const cnt={}; T.viv.forEach(v=>cnt[v.tipo]=(cnt[v.tipo]||0)+1);
   const f=[['Viviendas por planta',T.n+' ('+Object.entries(cnt).map(e=>e[1]+' × '+e[0]).join(', ')+')'],['Útil media por vivienda',nf(T.media,1)+' m²'],['Útil por planta',nf(T.util,0)+' m²'],['Núcleo',nf(T.nu.w,1)+' × '+nf(T.nu.d,1)+' m, '+T.nu.nAsc+' ascensor'+(T.nu.nAsc>1?'es':'')],['Patios de luces',T.patios.length?T.patios.length+' de '+nf(T.patios[0][2]-T.patios[0][0],2)+' × '+nf(T.patios[0][3]-T.patios[0][1],2)+' m (mínimo '+nf(T.patioDim.lado,2)+' m y '+nf(T.patioDim.sup)+' m², '+(MUNI.patiosLuces?'art. 5.74':(TX('patios')||'parámetros del panel'))+')':'No hacen falta con este fondo'],['Crujías','Dos de '+nf(U.crujia,1)+' m a fachada'+(T.necesitaPatio?' y franja central de '+nf(T.D-2*U.crujia,1)+' m':'')],['Altura de evacuación',nf(T.hev,1)+' m: escalera '+T.escalera+' (DB-SI 3, tabla 5.1)'],['Recorrido de evacuación estimado',nf(T.recorrido,0)+' m (límite de 25 m con una salida)'],['Ático',T.atico?(T.atico.n?T.atico.n+' vivienda(s) de '+nf(T.atico.media)+' m² útiles':'Unido en dúplex a la última planta ('+nf(T.atico.util)+' m² útiles)'):'No hay'],['Viviendas en total','<b>'+T.nViv+'</b>']];
   if(T.int){ const I=T.int, z=R.Es&&R.Es.zaguan, P=POS[T.pos||'centro'];
@@ -10115,11 +10150,11 @@ function fTipo(){
 function fDC(T){ const w=$('wDC'); if(!T||!T.viv||!T.viv.some(v=>v.dc)){ w.style.display='none'; return; } w.style.display='';
   const D=(PERFIL.vivienda||{}).dc||{}, u=PERFIL.url[D.u]||PERFIL.url.DC09, ch=e=>'<span class="chip '+(e==='ok'?'cumple':e==='no'?'nocumple':'duda')+'">'+(e==='ok'?'Cumple':e==='no'?'No cumple':'En proyecto')+'</span>';
   const tabla=l=>'<div class="tablewrap"><table class="wide"><tbody>'+l.map(x=>'<tr><td class="k">'+esc(x.k)+'</td><td>'+esc(x.v)+'</td><td>'+(x.mob?'<span class="chip '+(x.e==='ok'?'cumple':'duda')+'">'+(x.e==='ok'?'Cabe':'No cabe')+'</span>':ch(x.e))+'</td><td style="white-space:nowrap">'+(x.mob?'muebles':'art. '+esc(x.art))+'</td></tr>').join('')+'</tbody></table></div>';
-  let h='', mal=0; T.viv.forEach((v,i)=>{ if(!v.dc) return; const n=v.dc.filter(x=>x.e==='no').length; mal+=n?1:0; const mob=mueblesT&&v.mob?v.mob.map(x=>({k:x.k,v:x.v+(x.e==='no'&&!/^no cabe/.test(x.v)?': no cabe con sus pasos':'')+(x.e==='no'?'; mueve los tabiques':''),e:x.e,mob:1})):[], nm=mob.filter(x=>x.e==='no').length; h+='<details class="dc"'+(n||nm?' open':'')+'><summary><b>Vivienda '+(i+1)+'</b> · '+esc(v.tipo)+' · '+nf(v.util)+' m² útiles '+ch(n?'no':'ok')+(nm?' <span class="chip duda">'+nm+' pieza'+(nm>1?'s':'')+' sin amueblar bien</span>':'')+'</summary>'+tabla(v.dc.concat(mob))+'</details>'; });
+  let h='', mal=0; T.viv.forEach((v,i)=>{ if(!v.dc) return; const n=v.dc.filter(x=>x.e==='no').length; mal+=n?1:0; const mob=mueblesT&&v.mob?v.mob.map(x=>({k:x.k,v:x.v+(x.e==='no'&&!/^no cabe/.test(x.v)?': no cabe con sus pasos':'')+(x.e==='no'?'; mueve los tabiques':''),e:x.e,mob:1})):[], nm=mob.filter(x=>x.e==='no').length; h+='<details class="dc"><summary><b>Vivienda '+(i+1)+'</b> · '+esc(v.tipo)+' · '+nf(v.util)+' m² útiles '+ch(n?'no':'ok')+(nm?' <span class="chip duda">'+nm+' pieza'+(nm>1?'s':'')+' sin amueblar bien</span>':'')+'</summary>'+tabla(v.dc.concat(mob))+'</details>'; });
   if(T.dcEd&&T.dcEd.length){ const n=T.dcEd.filter(x=>x.e==='no').length; h+='<details class="dc"'+(n?' open':'')+'><summary><b>Edificio</b> · núcleo, patio y escalera '+ch(n?'no':'ok')+'</summary>'+tabla(T.dcEd)+'</details>'; }
   $('tDC').innerHTML=h;
   $('nDC').innerHTML=(mal?'<b>'+mal+' de '+T.viv.length+' viviendas no cumplen</b> alguna condición con esta posición del núcleo: prueba otra opción o cambia los parámetros. ':'<b>Las '+T.viv.length+' viviendas del esquema cumplen</b> lo que se puede comprobar en un esquema. ')+'Valores de la <a href="'+u+'">Orden de 7 de diciembre de 2009 (DC-09), texto integrado de la Generalitat</a>. Las medidas son útiles: se descuentan 30 cm de fachada y 10 cm de tabiques. Lo que depende de huecos, mobiliario y aparatos figura como «En proyecto».'; }
-function fGaraje(){
+function fGaraje(){ if($('dGar2')) $('dGar2').hidden=true;
   const Ga=R.Ga, sv=$('svgGar'); sv.closest('figure').style.display=Ga&&Ga.F&&!Ga.sinEsquema?'':'none'; if(!Ga||!Ga.F||Ga.sinEsquema){ sv.innerHTML=''; $('capGar').textContent=''; $('tGar').innerHTML='<tbody><tr><td>'+(R.Pa&&R.Pa.sel>=0?(o=>'Vivienda unifamiliar: '+o.nec+' plazas dentro de la parcela para '+nf(o.edif)+' m² construidos (art. '+(R.zona.motor.artAparcamiento||'—')+'): '+o.cub+' cubierta'+(o.cub===1?'':'s')+' y '+o.plazas.length+' descubierta'+(o.plazas.length===1?'':'s')+'. No se propone sótano; un sótano no computa y podría alojar el garaje.')(R.Pa.ops[R.Pa.sel]):R.T&&R.T.unifamiliar?'Vivienda unifamiliar: '+R.T.n+' plaza'+(R.T.n>1?'s':'')+' dentro de la parcela, una por vivienda (art. '+(R.zona.motor.artAparcamiento||'—')+'). No se propone sótano; la DC-09 pide un garaje de 14 m² útiles con una plaza de 2,60 × 5,00 m libres (art. 10.f).':U.garaje?(Ga&&Ga.sinEsquema?'No cabe un garaje en sótano con acceso rodado: se explica debajo.':'No se puede proponer garaje.'):'Garaje desactivado en el panel.')+'</td></tr></tbody>'; $('avGar').innerHTML=(Ga?Ga.avisos:[]).map(a=>'<li>'+av(a)+'</li>').join(''); return; }
   const F=Ga.F; marco(sv,F);
   let h='<defs><clipPath id="cpG"><polygon points="'+F.poly.map(p=>p[0].toFixed(2)+','+Yv(F,p[1]).toFixed(2)).join(' ')+'"/></clipPath><pattern id="hN2" width=".7" height=".7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2=".7" stroke="#6e6e73" stroke-width=".12"/></pattern></defs>'+contorno(F,'#fff')+'<g clip-path="url(#cpG)">';
@@ -10141,8 +10176,9 @@ function fGaraje(){
   const V=Ga.valores, L=PERFIL.etiquetas, um=u=>MUNI.url[u]||PERFIL.url[u]||null;
   let rows=[['Plazas por sótano','<b>'+Ga.porNivel+'</b>',''],['Sótanos',Ga.niveles,''],['Plazas del esquema','<b>'+Ga.plazasN+'</b>',''],['Dotación exigida',Ga.necesarias+' (viviendas y locales)',TX('normaDotacion')||'PGOU, art. 5.131 y ss.'],['Superficie por plaza',Ga.porNivel?nf(Ga.aPlanta/Ga.porNivel,1)+' m²':'—','']].map(x=>'<tr><td class="k">'+x[0]+'</td><td>'+x[1]+'</td><td>'+x[2]+'</td></tr>').join('');
   const oc=k=>(/^cordon/.test(k)&&!Ga.cordon)||(/^ascensor/.test(k)&&!monta)||(/^rampa(PendCurva|RadioEje)/.test(k)&&!Ga.curvaP)||(/^rampa|^meseta/.test(k)&&monta);
-  rows+=Object.entries(V).filter(([k])=>L[k]&&!oc(k)).map(([k,x])=>'<tr><td class="k">'+L[k]+'</td><td>'+nf(x.v,2).replace(/,00$/,'')+'</td><td>'+(x.de.est==='sc'?chip('sc')+' ':'')+(um(x.de.u)?'<a href="'+um(x.de.u)+'">'+esc(x.de.n)+', art. '+esc(x.de.art)+'</a>':esc(x.de.n))+(x.todas.length>1?'<br><span style="color:var(--muted);font-size:12.5px">Otras: '+x.todas.filter(o=>o!==x.de).map(o=>esc(o.n)+' '+nf(o.v,2).replace(/,00$/,'')).join('; ')+'</span>':'')+'</td></tr>').join('');
+  const rows2=Object.entries(V).filter(([k])=>L[k]&&!oc(k)).map(([k,x])=>'<tr><td class="k">'+L[k]+'</td><td>'+nf(x.v,2).replace(/,00$/,'')+'</td><td>'+(x.de.est==='sc'?chip('sc')+' ':'')+(um(x.de.u)?'<a href="'+um(x.de.u)+'">'+esc(x.de.n)+', art. '+esc(x.de.art)+'</a>':esc(x.de.n))+(x.todas.length>1?'<br><span style="color:var(--muted);font-size:12.5px">Otras: '+x.todas.filter(o=>o!==x.de).map(o=>esc(o.n)+' '+nf(o.v,2).replace(/,00$/,'')).join('; ')+'</span>':'')+'</td></tr>').join('');
   $('tGar').innerHTML='<thead><tr><th>Dato</th><th>Valor</th><th>Norma que manda</th></tr></thead><tbody>'+rows+'</tbody>';
+  $('tGar2').innerHTML='<thead><tr><th>Medida</th><th>Valor</th><th>Norma que manda</th></tr></thead><tbody>'+rows2+'</tbody>'; $('dGar2').hidden=!rows2;
   $('avGar').innerHTML=Ga.avisos.concat([TX('garaje')||'Cada dimensión toma el valor más restrictivo entre la Ordenanza de aparcamientos, el PGOU, la DC-09 y el CTE. Es una disposición de tanteo: se prueban la rampa recta, la rampa con curva al fondo y el ascensor para vehículos, con calles perpendiculares a la fachada y plazas en batería o en cordón, y se queda la que da más plazas con acceso rodado. Un proyecto ajustado puede mejorar el recuento. No se dimensiona la ventilación (DB-HS 3).']).map(a=>'<li>'+av(a)+'</li>').join('');
 }
 
