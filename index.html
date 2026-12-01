@@ -8817,7 +8817,7 @@ figure{margin:0}
     const g = k => manda(k, muni, perfil), pa = g('plazaAncho').v, plg = g('plazaLargo').v, pw = (g('plazaAnchoPared') || { v: pa }).v, ca = g('calle90').v, rw = g('rampaAncho').v + 0.3;
     R.valores = {}; for (const k of Object.keys(perfil.reglas)) { const x = g(k); if (x) R.valores[k] = x; }
     const Hs = U.alturaSotano, gv = (k, d) => { const x = g(k); return x ? x.v : d; };
-    const mesa = g('mesetaFondo').v, cw = gv('cordonAncho', 2.6), cl = gv('cordonLargo', 5.5), aw = gv('ascensorAncho', 2.5) + 0.5, af = gv('ascensorFondo', 5.0) + 0.5, wcv = 3.6, Rin = Math.max(5, gv('rampaRadioEje', 6) - wcv / 2), Rej = Rin + wcv / 2, Rq = Rin + wcv; // radio interior de 5 m (Neufert) y no menos de 6 m en el eje (DC-09)
+    const mesa = g('mesetaFondo').v, cw = gv('cordonAncho', 2.6), cl = gv('cordonLargo', 5.5), c0w = gv('calle0', 3), aw = gv('ascensorAncho', 2.5) + 0.5, af = gv('ascensorFondo', 5.0) + 0.5, wcv = 3.6, Rin = Math.max(5, gv('rampaRadioEje', 6) - wcv / 2), Rej = Rin + wcv / 2, Rq = Rin + wcv; // radio interior de 5 m (Neufert) y no menos de 6 m en el eje (DC-09)
     const tw = { S: plg, A: ca, C: cw };
     // núcleo y vestíbulo de independencia: ni se aparca ni se circula
     const obst = []; let coreG = null;
@@ -8853,6 +8853,8 @@ figure{margin:0}
       const cols = []; { let x = x0; for (const t of pat.q) { cols.push([t, x]); x += tw[t]; } }
       const ai = cols.filter(c => c[0] === 'A').map(c => c[1]);
       if (tipo === 'monta') { const a0 = ai[ka || 0]; if (a0 == null) return null; rampa = rect(a0, 0, a0 + aw, af); if (!rectIn(rampa, F.poly)) return null; pie = [X(a0 + aw / 2), af + 1.3]; veda.push(rampa, rect(a0 + aw, 0, a0 + ca, af)); }
+      // ni la rampa ni el ascensor pueden pisar el núcleo
+      if (veda.some(q => obst.some(z => solape(q, z) > 0.05))) return null;
       // calles de cruce: del pie de la rampa a la primera calle, y entre calles
       const pasos = [];
       if (tipo === 'recta' && ai[0] > du + 0.01) pasos.push(rect(du, pv, ai[0], pv + ca));
@@ -8880,7 +8882,9 @@ figure{margin:0}
       const lle = new Uint8Array(nx * ny), cola = [c0]; lle[c0] = 1;
       while (cola.length) { const c = cola.pop(), i = c % nx, j = (c - i) / nx; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii >= nx || jj >= ny) continue; const d = jj * nx + ii; if (pas[d] && !lle[d]) { lle[d] = 1; cola.push(d); } } }
       const llega = q => { const c = cel(q); return c >= 0 && lle[c]; };
-      const buenas = plazas.filter(r => { const vm = (r[1] + r[3]) / 2; return llega([r[0] - 1.3, vm]) || llega([r[2] + 1.3, vm]); });
+      // una plaza vale si delante tiene la calle entera libre (4,50 m en batería, 3 m en cordón) y a esa calle se llega rodando
+      const frente = (r, q, pt) => calles.some(c => q[0] >= c[0] - 0.02 && q[2] <= c[2] + 0.02 && q[1] >= c[1] - 0.02 && q[3] <= c[3] + 0.02) && !veda.some(z => solape(q, z) > 0.05) && !obst.some(z => solape(q, z) > 0.05) && pip([(q[0] + q[2]) / 2, (q[1] + q[3]) / 2], F.poly) && llega(pt);
+      const buenas = plazas.filter(r => { const vm = (r[1] + r[3]) / 2, d = r.c ? c0w : ca; return frente(r, [r[2], r[1], r[2] + d, r[3]], [r[2] + 1.3, vm]) || frente(r, [r[0] - d, r[1], r[0], r[3]], [r[0] - 1.3, vm]); });
       if (!buenas.length) return null;
       const vb = [0]; { let v = 0, i = 0; while (v + pa <= D + 1e-6) { const w = (i === 0 || v + pa + pa > D) ? pw : pa; if (v + w > D + 1e-6) break; v += w; i++; vb.push(v); } }
       const colsU = cols.map(([t, cx]) => { const w = tw[t], a = X(cx), b = X(cx + w); return { t, u0: Math.min(a, b), u1: Math.max(a, b) }; });
@@ -9020,7 +9024,7 @@ figure{margin:0}
       if (Q) Q.necesarias = o ? o.nec : T ? T.n : 0;
       return { G, auto, zid, zona, S, T, Pa, Ga: null, Q, Es: T ? estructura(G, S, T, null, U, muni) : null, Pr: proyecto(site, G, zona, muni) };
     }
-    let T = plantaTipo(G, S, zona, muni, perfil, U, null), Ga = null;
+    let T = plantaTipo(G, S, zona, muni, perfil, U, null), Ga = null; const T0 = T;
     const dota = q => dotacion(T && T.nViv ? T.nViv : 0, q.nores, muni, U, q.sobre - q.nores);
     const nec0 = () => dota(resumen(G, S, T, null, zona, muni, U));
     let nec = nec0();
@@ -9033,8 +9037,10 @@ figure{margin:0}
         if (T2 && T2.viv) { T = T2; nec = nec0(); }
         Ga = garaje(G, S, T, zona, muni, perfil, U, nec);
         // si el núcleo estropea el garaje, se prueba a bajarlo sobre otra fila de plazas
-        if (Ga && g0.porNivel && Ga.porNivel < 0.7 * g0.porNivel) for (const u2 of g0.sCentros) { if (u2 === uc) continue; const T3 = plantaTipo(G, S, zona, muni, perfil, U, { rot: true, ucW: g0.F.xy(u2, 0) }); if (!T3 || !T3.viv || T3.n < T.n || !T3.core || !T3.F || !rectIn(T3.core, T3.F.poly)) continue; const G3 = garaje(G, S, T3, zona, muni, perfil, U, nec); if (G3 && G3.porNivel > Ga.porNivel) { T = T3; Ga = G3; nec = nec0(); } }
+        if (Ga && g0.porNivel && Ga.porNivel < g0.porNivel) for (const u2 of g0.sCentros) { if (u2 === uc) continue; const T3 = plantaTipo(G, S, zona, muni, perfil, U, { rot: true, ucW: g0.F.xy(u2, 0) }); if (!T3 || !T3.viv || T3.n < T.n || !T3.core || !T3.F || !rectIn(T3.core, T3.F.poly)) continue; const G3 = garaje(G, S, T3, zona, muni, perfil, U, nec); if (G3 && G3.porNivel > Ga.porNivel) { T = T3; Ga = G3; nec = nec0(); } }
       }
+      // si aun moviendo el núcleo no sale garaje, la planta tipo se queda como estaba
+      if (Ga && !Ga.porNivel && T !== T0) { T = T0; nec = nec0(); Ga = null; }
       if (!Ga) Ga = garaje(G, S, T, zona, muni, perfil, U, nec);
     }
     let Q = resumen(G, S, T, Ga, zona, muni, U);
