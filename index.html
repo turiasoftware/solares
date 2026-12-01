@@ -8220,11 +8220,13 @@ figure{margin:0}
   const cabeR = (w, h, f) => (w >= f[0] - 1e-6 && h >= f[1] - 1e-6) || (w >= f[1] - 1e-6 && h >= f[0] - 1e-6);
   function interior(R, U, hayPost, perfil, S) {
     const DC = dcDe(perfil), sup = DC.sup, fig = DC.fig, mF = DC.muros.fachada, mT = DC.muros.tabique;
-    const D = R.D, c = R.core, obst = [c, ...R.patios], wD0 = U.dormAncho || 2.6, wP = 1.0;
+    const D = R.D, c = R.core, COM = R.comun || [], obst = [c, ...R.patios, ...COM], wD0 = U.dormAncho || 2.6, wP = 1.0;
     const Hp = S ? Math.max(3, S.Hc - S.alt.base) : 9, ladoPatio = R.patios.length ? Math.min(...R.patios.map(p => Math.min(p[2] - p[0], p[3] - p[1]))) : 0;
     const tipoPatio = [1, 2, 3, 4].find(t => ladoPatio >= Math.max(DC.patios[t].k * Hp, DC.patios[t].min) - 0.01) || 0;
     R.patioDC = { H: Hp, lado: ladoPatio, tipo: tipoPatio, req: t => Math.max(DC.patios[t].k * Hp, DC.patios[t].min) };
-    const rel = R.nu.rot ? [c[2] - 0.85, (c[1] + c[3]) / 2] : [(c[0] + c[2]) / 2, c[3] - 0.9];
+    const rel = R.nu.rot ? [R.nu.esp ? c[0] + 0.85 : c[2] - 0.85, (c[1] + c[3]) / 2] : [(c[0] + c[2]) / 2, R.nu.flip ? c[1] + 0.9 : c[3] - 0.9];
+    /* con pasillo común, la puerta solo se abre al rellano del núcleo o al pasillo */
+    const Lr = R.rellano || null, enRel = q => !Lr || (q[0] >= Lr[0] - 0.01 && q[0] <= Lr[2] + 0.01 && q[1] >= Lr[1] - 0.01 && q[1] <= Lr[3] + 0.01);
     let limit = 0, sumCirc = 0, sumPas = 0, resto = 0;
     const tramos = (u0, u1, b, umbral) => { let sg = [[u0, u1]]; for (const o of obst) { const ov = Math.min(o[3], b[1]) - Math.max(o[1], b[0]); if (ov < umbral) continue; sg = sg.flatMap(q => { if (o[2] <= q[0] || o[0] >= q[1]) return [q]; const out = []; if (o[0] - q[0] > 0.1) out.push([q[0], o[0]]); if (q[1] - o[2] > 0.1) out.push([o[2], q[1]]); return out; }); } return sg; };
     const libre = (u0, u1, b) => { const sg = tramos(u0, u1, b, 0.4 * (b[1] - b[0])); sg.sort((a, b2) => (b2[1] - b2[0]) - (a[1] - a[0])); const m = sg[0] || [u0, u0]; resto += sg.slice(1).reduce((t, q) => t + (q[1] - q[0] > 1.2 ? q[1] - q[0] : 0), 0); return m; };
@@ -8246,9 +8248,11 @@ figure{margin:0}
       const prof = r[3] - r[1], crN = fig.estar[1] + fig.comedor + mF + mT / 2, cr = Math.max(2.6, Math.min(Math.max(U.crujia, crN), tipo === 'pasante' ? prof / 2 - 1 : prof - 1.0 - 2.0)); // detrás quedan el pasillo y 2 m de franja húmeda
       // puerta: en el muro del núcleo más próximo al rellano que dé a esta vivienda; si la vivienda no toca el núcleo, en su contorno. Nunca contra un patio
       let ent = null, entN = null, bd = 1e9; const den = (q, o, m) => q[0] > o[0] - m && q[0] < o[2] + m && q[1] > o[1] - m && q[1] < o[3] + m, enPatio = q => R.patios.some(p => den(q, p, 0.5));
-      const cand = (q, nn) => { const t = [q[0] + nn[0] * 0.45, q[1] + nn[1] * 0.45]; if (!den(t, r, -0.1) || den(t, c, 0) || enPatio(q) || R.patios.some(p => den(t, p, 0.3))) return; const d = Math.hypot(q[0] - rel[0], q[1] - rel[1]); if (d < bd) { bd = d; ent = q; entN = nn; } };
-      for (let y = c[1] + 0.6; y <= c[3] - 0.6 + 1e-6; y += 0.3) { cand([c[0], y], [-1, 0]); cand([c[2], y], [1, 0]); }
-      for (let x = c[0] + 0.6; x <= c[2] - 0.6 + 1e-6; x += 0.3) { cand([x, c[1]], [0, -1]); cand([x, c[3]], [0, 1]); }
+      const cand = (q, nn) => { const t = [q[0] + nn[0] * 0.45, q[1] + nn[1] * 0.45]; if (nn[0] === 0 ? (q[0] < r[0] + 0.55 || q[0] > r[2] - 0.55) : (q[1] < r[1] + 0.55 || q[1] > r[3] - 0.55)) return; if (!den(t, r, -0.1) || den(t, c, 0) || enPatio(q) || R.patios.some(p => den(t, p, 0.3)) || COM.some(k => den(t, k, 0))) return; const d = Math.hypot(q[0] - rel[0], q[1] - rel[1]); if (d < bd) { bd = d; ent = q; entN = nn; } };
+      for (let y = c[1] + 0.6; y <= c[3] - 0.6 + 1e-6; y += 0.3) { if (enRel([c[0], y])) cand([c[0], y], [-1, 0]); if (enRel([c[2], y])) cand([c[2], y], [1, 0]); }
+      for (let x = c[0] + 0.6; x <= c[2] - 0.6 + 1e-6; x += 0.3) { if (enRel([x, c[1]])) cand([x, c[1]], [0, -1]); if (enRel([x, c[3]])) cand([x, c[3]], [0, 1]); }
+      for (const k of COM) { for (let x = k[0] + 0.55; x <= k[2] - 0.55 + 1e-6; x += 0.15) { cand([x, k[1]], [0, -1]); cand([x, k[3]], [0, 1]); } for (let y = k[1] + 0.55; y <= k[3] - 0.55 + 1e-6; y += 0.3) { cand([k[0], y], [-1, 0]); cand([k[2], y], [1, 0]); } }
+      const enNucleo = !!ent;
       if (!ent) { for (let x = r[0] + 0.7; x <= r[2] - 0.7; x += 0.35) { if (r[1] > 0.1) cand([x, r[1]], [0, 1]); if (r[3] < D - 0.1) cand([x, r[3]], [0, -1]); } for (let y = r[1] + 0.7; y <= r[3] - 0.7; y += 0.35) { if (r[0] > 0.1) cand([r[0], y], [1, 0]); if (r[2] < R.W - 0.1) cand([r[2], y], [-1, 0]); } }
       if (!ent) { ent = [Math.max(r[0] + 0.7, Math.min(r[2] - 0.7, rel[0])), Math.max(r[1], Math.min(r[3], rel[1]))]; entN = null; }
       const eu = Math.max(r[0] + 0.7, Math.min(r[2] - 0.7, ent[0])), nObj = parseInt(v.tipo, 10) || 0, rooms = [];
@@ -8333,7 +8337,7 @@ figure{margin:0}
         const hueco = s => { const mx = (q.r[0] + q.r[2]) / 2, my = (q.r[1] + q.r[3]) / 2; for (let g = 0.05; g <= 1.0001; g += 0.05) { if (macizo(s === 0 ? [q.r[0] - g, my] : s === 2 ? [q.r[2] + g, my] : s === 1 ? [mx, q.r[1] - g] : [mx, q.r[3] + g])) return Math.round((g - 0.05) * 100) / 100; } return -1; };
         const conP = s => rooms.some(o => o.t === 'P' && (s % 2 === 0 ? Math.abs((s === 0 ? o.r[2] - q.r[0] : o.r[0] - q.r[2])) < 0.06 && Math.min(q.r[3], o.r[3]) - Math.max(q.r[1], o.r[1]) > 0.1 : Math.abs((s === 1 ? o.r[3] - q.r[1] : o.r[1] - q.r[3])) < 0.06 && Math.min(q.r[2], o.r[2]) - Math.max(q.r[0], o.r[0]) > 0.1));
         for (const par of [[0, 2], [1, 3]]) for (const k of [0, 1]) { const s = par[k], op = par[1 - k], g = hueco(s); if (!(g > 0.04 && g <= 1)) continue; const eje = s % 2, dsp = (s < 2 ? -1 : 1) * g, sujeta = hueco(op) === 0 || conP(op), rr = q.r.slice(); rr[s] += dsp; if (!sujeta) rr[op] += dsp; if (cabeQ(rr)) q.r = rr; else if (!sujeta) { const r2 = q.r.slice(); r2[s] += dsp; if (cabeQ(r2)) q.r = r2; } } }
-      v.ent = ent; v.entN = entN; v.rooms = rooms.filter(q => q.r[2] - q.r[0] > 0.3 && q.r[3] - q.r[1] > 0.3);
+      v.ent = ent; v.entN = entN; v.sinPuerta = !enNucleo; v.rooms = rooms.filter(q => q.r[2] - q.r[0] > 0.3 && q.r[3] - q.r[1] > 0.3);
       const circ = Math.min(0.35, (pasL * wP + 2) / Math.max(1, v.util));
       v.int = { forma: tipo, nD, nObj, aPatio, pasL, circ, cocina, fach: Lf, porSup: v.tipo, uc, abajo: tipo !== 'post', corto };
       if (nD < nObj) limit++;
@@ -8346,7 +8350,7 @@ figure{margin:0}
       luz: pos === 'fachada' ? 'fachada a la calle' : pos === 'posterior' ? (hayPost ? 'fachada posterior' : 'lindero posterior, sin luz directa') : R.patios.some(p => toca(c, p)) ? 'patio de luces' : 'sin fachada ni patio: cenital' };
     if (resto > 1.2) R.avisos.push('Entre el núcleo y la medianera quedan ' + resto.toFixed(1) + ' m de fachada sin pieza asignada en el esquema: en proyecto se resuelven con una pieza suelta o desplazando el núcleo.');
     if (limit) R.avisos.push(limit + ' vivienda(s) no tienen fachada libre para los dormitorios que admite su superficie con las medidas de la DC-09: quedan con menos dormitorios y piezas más grandes.');
-    if (R.int.comunL > 0.3) R.avisos.push('Hay viviendas que no tocan el núcleo: hace falta un pasillo común de ' + R.int.comunL.toFixed(1) + ' m por planta, que se descuenta de la superficie útil.');
+    if (R.int.comunL > 0.3 && !(R.comun && R.comun.length)) R.avisos.push('Hay viviendas que no tocan el núcleo: hace falta un pasillo común de ' + R.int.comunL.toFixed(1) + ' m por planta, que se descuenta de la superficie útil.');
     if (pos === 'fachada') R.avisos.push('El núcleo ocupa ' + R.nu.w.toFixed(1) + ' m de fachada a la calle en todas las plantas.');
   }
   /* Comprobación de una vivienda del esquema contra la DC-09, pieza a pieza. Cada fila: {k, v, e: 'ok' | 'no' | 'sc', art} */
@@ -8434,6 +8438,63 @@ figure{margin:0}
     R.fach = { frente: F.frente.L, post: fachPos, lat: fachLat };
     R.encaje = encaje(W, D, fachPos, fachLat, U);
     let esquema = R.encaje.esquema;
+    /* ¿queda la vivienda en una sola pieza al quitarle núcleo y patios? (retícula de 0,5 m) */
+    const entera = (r, ob) => { const st = 0.5, nx = Math.max(1, Math.round((r[2] - r[0]) / st)), ny = Math.max(1, Math.round((r[3] - r[1]) / st)), g = new Int8Array(nx * ny); let tot = 0;
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const q = [r[0] + (i + 0.5) * (r[2] - r[0]) / nx, r[1] + (j + 0.5) * (r[3] - r[1]) / ny]; if (!ob.some(o => q[0] > o[0] && q[0] < o[2] && q[1] > o[1] && q[1] < o[3])) { g[j * nx + i] = 1; tot++; } }
+      if (!tot) return false; let mayor = 0;
+      for (let k0 = 0; k0 < g.length; k0++) { if (g[k0] !== 1) continue; let c = 0; const pila = [k0]; g[k0] = 2; while (pila.length) { const k = pila.pop(), i = k % nx, j = (k - i) / nx; c++; for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = i + di, b2 = j + dj; if (a < 0 || b2 < 0 || a >= nx || b2 >= ny) continue; const k2 = b2 * nx + a; if (g[k2] === 1) { g[k2] = 2; pila.push(k2); } } } mayor = Math.max(mayor, c); }
+      return mayor >= 0.88 * tot; };
+    /* esquema en espina con el núcleo en una fachada: fila de viviendas junto al núcleo, pasillo común bajo él y fila de viviendas a la otra fachada.
+       Se calcula con el núcleo en la fachada posterior y se voltea si va a la calle. nLejos: viviendas de la fila de enfrente; nJunto: las de la fila del núcleo */
+    function espina(nLejos, nJunto, nAsc) {
+      const pc = E.pasilloComun || 1.2, fm = U.fachadaMin, base = nucleo(nAsc), pos = U.nucleoPos;
+      const formas = [{ w: base.d, d: base.w, nAsc, rot: true }, { w: base.w, d: base.d, nAsc }];
+      for (const n0 of formas) {
+        const cv = D - n0.d, vf = cv - pc; if (vf < 6 || n0.d + pc < 6 || vf > U.fondoSinPatio + 0.01 || n0.d + pc > U.fondoSinPatio + 0.01) continue;
+        const av = W - n0.w; if (av < nJunto * fm - 1e-6) continue;
+        const uc = opt && opt.ucW ? F.uv(opt.ucW)[0] : W / 2; let cu, kL, kR;
+        if (nJunto === 1) { cu = uc <= W / 2 + 1e-6 ? 0 : av; kL = cu === 0 ? 0 : 1; kR = 1 - kL; }
+        else { kL = Math.max(1, Math.min(nJunto - 1, Math.round(nJunto * (uc - n0.w / 2) / av))); kR = nJunto - kL; cu = Math.max(kL * fm, Math.min(av - kR * fm, uc - n0.w / 2)); if (cu < kL * fm - 1e-6 || av - cu < kR * fm - 1e-6) continue; }
+        const c0 = cu, c2 = cu + n0.w, us = [];
+        for (let i = 0; i < nLejos; i++) us.push([W * i / nLejos, 0, W * (i + 1) / nLejos, vf]);
+        for (let j = 0; j < kL; j++) us.push([c0 * j / kL, vf, c0 * (j + 1) / kL, D]);
+        for (let j = 0; j < kR; j++) us.push([c2 + (W - c2) * j / kR, vf, c2 + (W - c2) * (j + 1) / kR, D]);
+        let uL = c0, uR = c2; if (kL) uL = Math.min(uL, c0 - 1.7); if (kR) uR = Math.max(uR, c2 + 1.7);
+        if (nLejos > 1) { uL = Math.min(uL, W / nLejos - 1.7); uR = Math.max(uR, W * (nLejos - 1) / nLejos + 1.7); }
+        uL = Math.max(0, uL); uR = Math.min(W, uR);
+        const nu2 = Object.assign({}, n0), lw = (n0.rot ? n0.w : n0.d) - 2.6; let core = [c0, cv, c2, D], comun = [[uL, vf, uR, cv]], rellano;
+        if (n0.rot) { nu2.esp = kR === 0 && kL > 0; rellano = nu2.esp ? [c0, cv, c0 + lw, D] : [c2 - lw, cv, c2, D]; } else { nu2.flip = true; rellano = [c0, cv, c2, cv + lw]; }
+        if (pos === 'fachada') { const fv = r => [r[0], D - r[3], r[2], D - r[1]]; core = fv(core); comun = comun.map(fv); rellano = fv(rellano); for (let i = 0; i < us.length; i++) us[i] = fv(us[i]); if (!n0.rot) nu2.flip = false; nu2.inv = true; }
+        return { us, core, comun, rellano, nu: nu2 };
+      }
+      return null;
+    }
+    /* ¿cabe una puerta de la vivienda r en un paño del núcleo que no dé a un patio? Misma regla que usa después la distribución interior */
+    const cabePuerta = (r, c, pats) => { const den = (q, o, m) => q[0] > o[0] - m && q[0] < o[2] + m && q[1] > o[1] - m && q[1] < o[3] + m;
+      const vale = (q, nn) => { const t = [q[0] + nn[0] * 0.45, q[1] + nn[1] * 0.45]; if (nn[0] === 0 ? (q[0] < r[0] + 0.55 || q[0] > r[2] - 0.55) : (q[1] < r[1] + 0.55 || q[1] > r[3] - 0.55)) return false; return den(t, r, -0.1) && !den(t, c, 0) && !pats.some(p => den(q, p, 0.5) || den(t, p, 0.3)); };
+      for (let y = c[1] + 0.6; y <= c[3] - 0.6 + 1e-6; y += 0.3) if (vale([c[0], y], [-1, 0]) || vale([c[2], y], [1, 0])) return true;
+      for (let x = c[0] + 0.6; x <= c[2] - 0.6 + 1e-6; x += 0.3) if (vale([x, c[1]], [0, -1]) || vale([x, c[3]], [0, 1])) return true;
+      return false; };
+    /* espina con el núcleo en el centro: dos filas de viviendas y un pasillo común a cada lado del rellano. El núcleo se centra sobre una
+       medianera entre dos viviendas de la fila de la calle, para que ninguna quede encerrada bajo la escalera */
+    function espinaC(ns, nr, nAsc) {
+      const pc = E.pasilloComun || 1.2, n0 = nucleo(nAsc), vb = D / 2 - pc / 2, c3 = vb + pc, c1 = c3 - n0.d, lw = n0.d - 2.6;
+      if (vb < 6 || D - vb - pc < 6 || vb > U.fondoSinPatio + 0.01 || c1 < 0 || n0.w > W - 2.4 || lw < pc + 0.2) return null;
+      const uc = opt && opt.ucW ? F.uv(opt.ucW)[0] : W / 2; let cu = uc - n0.w / 2;
+      if (ns > 1) { let xb = W / ns, bd = 1e9; for (let i = 1; i < ns; i++) { const x = W * i / ns; if (Math.abs(x - uc) < bd) { bd = Math.abs(x - uc); xb = x; } } cu = xb - n0.w / 2; }
+      cu = Math.max(0, Math.min(W - n0.w, cu)); const c0 = cu, c2 = cu + n0.w, us = [];
+      for (let i = 0; i < ns; i++) us.push([W * i / ns, 0, W * (i + 1) / ns, vb]);
+      for (let i = 0; i < nr; i++) us.push([W * i / nr, vb + pc, W * (i + 1) / nr, D]);
+      let uL = c0, uR = c2; for (const k of [ns, nr]) if (k > 1) { uL = Math.min(uL, W / k - 1.7); uR = Math.max(uR, W * (k - 1) / k + 1.7); }
+      if (c0 > 0.3) uL = Math.min(uL, c0 - 1.7); if (W - c2 > 0.3) uR = Math.max(uR, c2 + 1.7);
+      uL = Math.max(0, uL); uR = Math.min(W, uR);
+      const comun = []; if (c0 - uL > 0.3) comun.push([uL, vb, c0, vb + pc]); if (uR - c2 > 0.3) comun.push([c2, vb, uR, vb + pc]);
+      const core = [c0, c1, c2, c3], rellano = [c0, c3 - lw, c2, c3];
+      /* cada vivienda tiene que abrir al rellano o a un pasillo */
+      const ok = r => { const lo = Math.max(r[0] + 0.55, 0), hi = r[2] - 0.55; const tramo = (a, b) => Math.min(hi, b - 0.55) - Math.max(lo, a + 0.55) >= -1e-6; return comun.some(k => tramo(k[0], k[2])) || (r[1] > vb && tramo(c0, c2)); };
+      if (!us.every(ok)) return null;
+      return { us, core, comun, rellano, nu: Object.assign({}, n0) };
+    }
     function prueba(n, nAsc) {
       let nu = nucleo(nAsc); if ((opt && opt.rot) || nu.w > W - 2.4) nu = { w: nu.d, d: nu.w, nAsc, rot: true };
       const uc = opt && opt.ucW ? F.uv(opt.ucW)[0] : W / 2;
@@ -8458,26 +8519,37 @@ figure{margin:0}
       if (hayPost) for (let k = 0; k <= n; k++) for (const a of [Math.ceil(n / 2) + k, Math.ceil(n / 2) - k]) if (a >= 1 && a <= n && !cand.some(q => q[0] === a)) cand.push([a, n - a]);
       // esquema del estudio tipológico: pasantes (2 por rellano como máximo con un núcleo) o a una fachada
       const vale = q => !hayPost || esquema === 'libre' ? true : esquema === 'pasante' ? (q[1] === 0 && q[0] <= 2) : (q[1] > 0 || q[0] === 1);
+      let mala = null;
       for (const [ns, nr] of cand.filter(q => q[0] <= capS && q[1] <= capR && vale(q))) {
         const pasante = hayPost && nr === 0;
-        const us = [];
+        let us = [];
         const vm = pasante ? D : (hayPost ? D / 2 : D);
         for (let i = 0; i < ns; i++) us.push([W * i / ns, 0, W * (i + 1) / ns, vm]);
         for (let i = 0; i < nr; i++) us.push([W * i / nr, D / 2, W * (i + 1) / nr, D]);
         // pasillo común del rellano a las viviendas que no tocan el núcleo: uno por cada lado
         const hueco = r => Math.max(0, r[0] - core[2], core[0] - r[2]) + Math.max(0, r[1] - core[3], core[1] - r[3]);
         const mc = (core[0] + core[2]) / 2, lado = f => Math.max(0, ...us.filter(f).map(hueco));
-        const comunL = lado(r => (r[0] + r[2]) / 2 < mc) + lado(r => (r[0] + r[2]) / 2 >= mc);
-        util = Math.max(0, bruta - comunL * (E.pasilloComun || 1.2)) * U.kUtil;
-        const obst = [core, ...patios];
+        let comunL = lado(r => (r[0] + r[2]) / 2 < mc) + lado(r => (r[0] + r[2]) / 2 >= mc);
+        /* acceso real: cada vivienda tiene que tocar el núcleo y no quedar partida por él ni por un patio. Si no, con el núcleo en una fachada
+           se pasa al esquema en espina: pasillo común dibujado entre las dos filas de viviendas, sin patios */
+        let coreX = core, patiosX = patios, nuX = nu, comun = [], rellano = null, brutaX = bruta;
+        let acc = us.every(r => cabePuerta(r, core, patios) && entera(r, [core, ...patios]));
+        if (!acc && hayPost && ns > 0 && nr > 0) {
+          const e = pos === 'centro' ? espinaC(ns, nr, nAsc) : espina(pos === 'posterior' ? ns : nr, pos === 'posterior' ? nr : ns, nAsc);
+          if (e) { us = e.us; coreX = e.core; patiosX = []; nuX = e.nu; comun = e.comun; rellano = e.rellano; acc = true; comunL = comun.reduce((t, k) => t + (k[2] - k[0]), 0); brutaX = S.aBanda - nuX.w * nuX.d; }
+        }
+        const comunA = comun.length ? comun.reduce((t, k) => t + (k[2] - k[0]) * (k[3] - k[1]), 0) : comunL * (E.pasilloComun || 1.2);
+        util = Math.max(0, brutaX - comunA) * U.kUtil;
+        const obst = [coreX, ...patiosX, ...comun];
         const g = us.map(r => Math.max(0, (r[2] - r[0]) * (r[3] - r[1]) - obst.reduce((s, o) => s + solape(r, o), 0)));
         const tg = g.reduce((s, x) => s + x, 0) || 1;
         const viv = us.map((r, i) => ({ r, util: util * g[i] / tg }));
         const minU = Math.min(...viv.map(v => v.util));
         if (minU < U.utilMin) continue;
-  return { n, nu, core, patios, viv, util, bruta, pasante, media: util / n, minU, comunL, pos };
+        const o = { n, nu: nuX, core: coreX, patios: patiosX, comun, rellano, viv, util, bruta: brutaX, pasante, media: util / n, minU, comunL, pos, acc };
+        if (acc) return o; if (!mala) mala = o;
       }
-      return null;
+      return mala;
     }
     const tipoDe = u => { const t = U.tipos.filter(t => t.on && u >= t.min).sort((a, b) => b.min - a.min)[0]; return t ? t.id : '—'; };
     const ops = [];
@@ -8493,14 +8565,20 @@ figure{margin:0}
     const on = U.tipos.filter(t => t.on), Tm = on.reduce((s, t) => s + t.peso * t.obj, 0) / (on.reduce((s, t) => s + t.peso, 0) || 1) || U.utilMin, Tg = Math.max(U.utilMin, ...on.map(t => t.obj));
     const cerca = (l, x) => l.slice().sort((p, q) => Math.abs(p.media - x) - Math.abs(q.media - x))[0];
     R.objetivo = Tm;
-    const oA = ops[ops.length - 1]; let oC = cerca(ops, Tg); if (oC === oA && ops.length > 1) oC = cerca(ops.filter(o => o !== oA), Tg);
-    const resto = ops.filter(o => o !== oA && o !== oC), oB = resto.length ? cerca(resto, Tm) : cerca(ops, Tm);
+    const conAcc = ops.filter(o => o.acc), opsV = conAcc.length ? conAcc : ops;
+    if (conAcc.length && conAcc.length < ops.length && ops[ops.length - 1].n > conAcc[conAcc.length - 1].n) R.avisos.push('Por superficie cabrían hasta ' + ops[ops.length - 1].n + ' viviendas por planta, pero con el núcleo en esta posición solo se llega a ' + conAcc[conAcc.length - 1].n + ' desde el rellano o por un pasillo común: las demás distribuciones se descartan porque dejarían viviendas sin acceso.');
+    const oA = opsV[opsV.length - 1]; let oC = cerca(opsV, Tg); if (oC === oA && opsV.length > 1) oC = cerca(opsV.filter(o => o !== oA), Tg);
+    const resto = opsV.filter(o => o !== oA && o !== oC), oB = resto.length ? cerca(resto, Tm) : cerca(opsV, Tm);
     let best = U.criterio === 'mezcla' ? oB : U.criterio === 'grandes' ? oC : oA;
     const estAt = S.aAtico > 0 ? Math.max(1, Math.round(S.aAtico / S.aBanda * best.n)) : 0;
-    if (best.nu.nAsc === 1 && best.n * (S.N - 1) + estAt > E.segundoAscensorViviendas) { const b2 = prueba(best.n, 2); if (b2) best = b2; }
+    if (best.nu.nAsc === 1 && best.n * (S.N - 1) + estAt > E.segundoAscensorViviendas) { const b2 = prueba(best.n, 2); if (b2 && (b2.acc || !best.acc)) best = b2; }
     Object.assign(R, best); R.ops = ops.map(o => ({ n: o.n, media: o.media }));
     R.viv.forEach(v => v.tipo = tipoDe(v.util));
     interior(R, U, fachPos > 3, perfil, S);
+    /* acceso: viviendas a las que no se llega desde el rellano o el pasillo común */
+    R.sinAcceso = R.viv.filter(v => v.sinPuerta).length; if (!R.acc && !R.sinAcceso) R.sinAcceso = R.viv.filter(v => { const c = R.core; return Math.max(0, v.r[0] - c[2], c[0] - v.r[2]) + Math.max(0, v.r[1] - c[3], c[1] - v.r[3]) >= 0.3; }).length || 1;
+    if (R.sinAcceso) R.avisos.unshift('Esta distribución no resuelve el acceso: a ' + R.sinAcceso + ' de las ' + R.viv.length + ' viviendas no se llega desde el rellano sin cruzar otra vivienda o un patio. No vale como planta: hay que cambiar la posición del núcleo o el número de viviendas.');
+    if (R.comun && R.comun.length) R.avisos.push('Esquema en espina: las viviendas que no tocan el núcleo se sirven por un pasillo común de ' + (E.pasilloComun || 1.2).toFixed(2).replace('.', ',') + ' m de ancho y ' + R.comunL.toFixed(1).replace('.', ',') + ' m de largo, dibujado en la planta. Con dos filas de viviendas de poco fondo no hacen falta patios de luces.');
     { const c = R.core, toca = v => Math.max(0, v.r[0] - c[2], c[0] - v.r[2]) + Math.max(0, v.r[1] - c[3], c[1] - v.r[3]) < 0.3, ok = R.encaje.recomendado;
       R.encaje.aplicado = R.viv.every(v => v.int && v.int.forma === 'pasante') ? 'pasante' : fachPos > 3 ? 'fachadas' : 'calle';
       R.encaje.porRellano = R.viv.length; R.encaje.junto = R.viv.filter(toca).length;
@@ -9129,7 +9207,7 @@ figure{margin:0}
         const malas = X => X.viv.filter(v => (v.dc || []).some(x => x.e === 'no')).length, pas = T0.encaje && T0.encaje.aplicado === 'pasante' && T0.encaje.pide !== 'libre';
         const deseq = X => { const u = X.viv.map(v => v.util); return 1 - Math.min(...u) / Math.max(...u); };
         const otroEsq = X => !!(T0.encaje && X.encaje && T0.encaje.pide !== 'libre' && X.encaje.aplicado !== T0.encaje.aplicado);
-        const peor = X => otroEsq(X) || (pas && (X.n < T0.n || malas(X) > malas(T0) || (malas(X) === malas(T0) && deseq(X) > deseq(T0) + 0.15)));
+        const peor = X => otroEsq(X) || X.n < T0.n || (X.sinAcceso || 0) > (T0.sinAcceso || 0) || (pas && (X.n < T0.n || malas(X) > malas(T0) || (malas(X) === malas(T0) && deseq(X) > deseq(T0) + 0.15)));
         const sirve = T2 && T2.viv && !peor(T2);
         if (sirve) { T = T2; nec = nec0(); }
         Ga = garaje(G, S, T, zona, muni, perfil, U, nec);
@@ -9901,7 +9979,7 @@ function editaIni(){ const sv=$('svgTipo'); if(sv._ed) return; sv._ed=1; let d=n
   $('bEdita').onclick=()=>{ editaT=!editaT; botonesTipo(); pintaTipo(); }; $('bMueb').onclick=()=>{ mueblesT=!mueblesT; botonesTipo(); pintaTipo(); fDC(R.T); }; $('bResT').onclick=()=>{ MOV.delete(claveMov()); calcula(false); };
   const pt=e=>{ const m=sv.getScreenCTM(); if(!m) return null; const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse()); return [p.x,R.T.F.D-p.y]; };
   const dice=t=>{ const e=$('tipoMsg'); if(!e) return; e.textContent=t; e.hidden=!t; clearTimeout(tm); if(t) tm=setTimeout(()=>{ e.hidden=true; },5000); };
-  const pisa=(p,q)=>Math.min(p[2],q[2])-Math.max(p[0],q[0])>.04&&Math.min(p[3],q[3])-Math.max(p[1],q[1])>.04, fijos=()=>[R.T.core].concat(R.T.patios||[]).filter(Boolean), poly=()=>R.T.F.poly;
+  const pisa=(p,q)=>Math.min(p[2],q[2])-Math.max(p[0],q[0])>.04&&Math.min(p[3],q[3])-Math.max(p[1],q[1])>.04, fijos=()=>[R.T.core].concat(R.T.patios||[],R.T.comun||[]).filter(Boolean), poly=()=>R.T.F.poly;
   const suelta=q=>q.t!=='P'&&q.t!=='V'&&q.luz!=='f'; // baño, aseo, cocina o dormitorio a patio: se mueven enteros
   // ¿cabe ahí la pieza qi? Dentro de la vivienda y del edificio y sin pisar otra pieza, el pasillo, el núcleo ni un patio
   const cabe=(v,qi,rr,salvo)=>rr[0]>=v.r[0]-.01&&rr[2]<=v.r[2]+.01&&rr[1]>=v.r[1]-.01&&rr[3]<=v.r[3]+.01&&!fijos().some(o=>pisa(rr,o))&&!v.rooms.some((o,k)=>k!==qi&&!(salvo&&salvo.has(k))&&pisa(rr,o.r))&&(!poly()||Motor.pip([(rr[0]+rr[2])/2,(rr[1]+rr[3])/2],poly()));
@@ -9984,8 +10062,11 @@ function dibTipo(T,E,suf){ const F=T.F, gr=suf==='', mT=.10, mS=.25, pt=p=>p[0].
   const esca=(a,hz)=>{ let s=rc(F,a,'#fff',NEGRO,.05); const L=hz?a[2]-a[0]:a[3]-a[1], m=Math.min(1,L/4), n=Math.max(0,Math.floor((L-2*m)/.28)), o=hz?(a[1]+a[3])/2:(a[0]+a[2])/2; let d='';
     for(let i=0;i<=n;i++){ const k=(hz?a[0]:a[1])+m+i*.28; d+=hz?'M'+k.toFixed(2)+' '+Yv(F,a[1])+'V'+Yv(F,a[3]):'M'+a[0]+' '+Yv(F,k).toFixed(2)+'H'+a[2]; }
     d+=hz?'M'+(a[0]+m)+' '+Yv(F,o)+'H'+(a[0]+m+n*.28).toFixed(2):'M'+o+' '+Yv(F,a[1]+m)+'V'+Yv(F,a[1]+m+n*.28).toFixed(2); return s+'<path d="'+d+'" stroke="'+NEGRO+'" stroke-width=".035" fill="none"/>'; };
-  if(nu.rot){ const escL=nu.d-nu.nAsc*1.9; h+=esca([c[0]+.15,c[1]+.15,c[0]+2.45,c[1]+escL-.15],false); for(let i=0;i<nu.nAsc;i++) h+=cruz([c[0]+.3,c[1]+escL+i*1.9+.1,c[0]+2.3,c[1]+escL+(i+1)*1.9-.1]); }
-  else { h+=esca([c[0]+.15,c[1]+.15,c[0]+escW-.15,c[1]+2.45],true); for(let i=0;i<nu.nAsc;i++) h+=cruz([c[0]+escW+i*1.9+.1,c[1]+.3,c[0]+escW+(i+1)*1.9-.1,c[1]+2.3]); }
+  /* pasillo común del esquema en espina: abierto al rellano del núcleo */
+  for(const k of T.comun||[]){ h+=rc(F,k,'#fff',POCHE,mS); const L=T.rellano; if(L){ const x0=Math.max(k[0],L[0])+.15, x1=Math.min(k[2],L[2])-.15, y=Math.abs(k[3]-L[1])<.05?k[3]:Math.abs(k[1]-L[3])<.05?k[1]:null; if(y!==null&&x1>x0) h+='<line x1="'+x0+'" y1="'+Yv(F,y)+'" x2="'+x1+'" y2="'+Yv(F,y)+'" stroke="#fff" stroke-width="'+(mS+.08)+'"/>';
+      const y0=Math.max(k[1],L[1])+.15, y1=Math.min(k[3],L[3])-.15, x=Math.abs(k[2]-L[0])<.05?k[2]:Math.abs(k[0]-L[2])<.05?k[0]:null; if(x!==null&&y1>y0) h+='<line x1="'+x+'" y1="'+Yv(F,y0)+'" x2="'+x+'" y2="'+Yv(F,y1)+'" stroke="#fff" stroke-width="'+(mS+.08)+'"/>'; } }
+  if(nu.rot){ const escL=nu.d-nu.nAsc*1.9, x0=nu.esp?c[2]-2.6:c[0]; h+=esca([x0+.15,c[1]+.15,x0+2.45,c[1]+escL-.15],false); for(let i=0;i<nu.nAsc;i++) h+=cruz([x0+.3,c[1]+escL+i*1.9+.1,x0+2.3,c[1]+escL+(i+1)*1.9-.1]); }
+  else { const y0=nu.flip?c[3]-2.6:c[1]; h+=esca([c[0]+.15,y0+.15,c[0]+escW-.15,y0+2.45],true); for(let i=0;i<nu.nAsc;i++) h+=cruz([c[0]+escW+i*1.9+.1,y0+.3,c[0]+escW+(i+1)*1.9-.1,y0+2.3]); }
   // puerta de cada vivienda: hueco de 0,905 m, cercos de 4 cm, hoja de 0,825 m en doble línea abierta a 90° y arco de giro; círculo con el número de la vivienda
   const usados=[]; T.viv.forEach((v,i)=>{ if(!v.ent) return; const e=v.ent, r=v.r, ep=.07; let ax=null, n=null;
     if(v.entN){ n=v.entN; ax=[Math.abs(n[1]),Math.abs(n[0])]; } else if(Math.abs(e[0]-r[0])<ep){ ax=[0,1]; n=[1,0]; } else if(Math.abs(e[0]-r[2])<ep){ ax=[0,1]; n=[-1,0]; } else if(Math.abs(e[1]-r[1])<ep){ ax=[1,0]; n=[0,1]; } else if(Math.abs(e[1]-r[3])<ep){ ax=[1,0]; n=[0,-1]; }
@@ -9995,7 +10076,7 @@ function dibTipo(T,E,suf){ const F=T.F, gr=suf==='', mT=.10, mS=.25, pt=p=>p[0].
       for(const s of [-1,1]) h+=pol([P(s*hw,-g),P(s*(hw-.04),-g),P(s*(hw-.04),g),P(s*hw,g)],'#fff',NEGRO,.03);
       h+=pol([P(-hw+.04,g),P(-hw+.08,g),P(-hw+.08,g+.825),P(-hw+.04,g+.825)],'#fff',NEGRO,.03);
       const arc=[]; for(let k=0;k<=12;k++){ const a=Math.PI/2*(1-k/12); arc.push(P(-hw+.04+.825*Math.cos(a),g+.825*Math.sin(a))); } h+='<polyline points="'+arc.map(pt).join(' ')+'" fill="none" stroke="'+NEGRO+'" stroke-width=".03"/>';
-      const oc=T.patios.concat(T.viv.flatMap(w=>(w.rooms||[]).filter(q=>q.t!=='P'&&q.t!=='V').map(q=>q.r))), li=q=>Motor.pip(q,F.poly)&&!oc.some(o=>q[0]>o[0]-.45&&q[0]<o[2]+.45&&q[1]>o[1]-.45&&q[1]<o[3]+.45)&&!usados.some(z=>Math.hypot(z[0]-q[0],z[1]-q[1])<.95); tg=[P(.95,g+.55),P(-1.05,g+.55),P(0,g+1.5),P(.95,g+1.5),P(-1.05,g+1.5),P(0,-g-.6),P(.95,-g-.6),P(-.95,-g-.6)].find(li)||P(.95,g+.55); usados.push(tg); }
+      const oc=T.patios.concat(T.comun||[],T.viv.flatMap(w=>(w.rooms||[]).filter(q=>q.t!=='P'&&q.t!=='V').map(q=>q.r))), li=q=>Motor.pip(q,F.poly)&&!oc.some(o=>q[0]>o[0]-.45&&q[0]<o[2]+.45&&q[1]>o[1]-.45&&q[1]<o[3]+.45)&&!usados.some(z=>Math.hypot(z[0]-q[0],z[1]-q[1])<.95); tg=[P(.95,g+.55),P(-1.05,g+.55),P(0,g+1.5),P(.95,g+1.5),P(-1.05,g+1.5),P(0,-g-.6),P(.95,-g-.6),P(-.95,-g-.6)].find(li)||P(.95,g+.55); usados.push(tg); }
     if(gr) h+='<circle cx="'+tg[0].toFixed(2)+'" cy="'+Yv(F,tg[1]).toFixed(2)+'" r=".42" fill="#fff" stroke="'+NEGRO+'" stroke-width=".05"/>'+tt(F,tg[0],tg[1]-.18,i+1,TS.a,'middle',true); });
   h+=pilares(F,true,E)+'</g>'+'<polygon points="'+F.poly.map(pt).join(' ')+'" fill="none" stroke="'+NEGRO+'" stroke-width=".36" stroke-linejoin="miter"/><polygon points="'+F.poly.map(pt).join(' ')+'" fill="none" stroke="'+POCHE+'" stroke-width=".28" stroke-linejoin="miter"/>';
   if(gr){ T.viv.forEach(v=>{ v.mob=[]; for(const q of (v.rooms||[])){ const k=q.t==='B'&&q.sub==='aseo'?'A':q.t; if(!NOMP[k]) continue; const w=q.r[2]-q.r[0]-.1, d=q.r[3]-q.r[1]-(q.luz==='f'?.35:.1); let zr=q.r;
@@ -10003,6 +10084,7 @@ function dibTipo(T,E,suf){ const F=T.F, gr=suf==='', mT=.10, mS=.25, pt=p=>p[0].
         if(zr) h+=rotulo(F,zr,k==='E'&&!(v.rooms||[]).some(x=>x.t==='K')?['Estar-comedor-cocina','Estar y cocina','Estar']:NOMP[k],nf(Math.max(0,w)*Math.max(0,d),1)+' m²'); } });
     if(editaT){ h+='<g clip-path="url(#cpT)">'; T.viv.forEach(v=>{ for(const q of (v.rooms||[])) if(q.t!=='P'&&q.t!=='V') h+=rc(F,q.r,q.luz==='f'?'none':'rgba(0,113,227,.10)','#0071e3',.07,'.3 .2'); }); h+='</g>'; }
     for(const p of T.patios) h+=rotulo(F,p,['Patio'],nf(p[2]-p[0],2)+' × '+nf(p[3]-p[1],2));
+    for(const k of T.comun||[]) h+=tt(F,(k[0]+k[2])/2,(k[1]+k[3])/2-.16,'Pasillo común',TS.a,'middle',false);
     h+=anota(F,F.frente.nombre?F.frente.nombre:'Fachada principal',T.fach.post>3?'Fachada posterior':'Lindero posterior'); }
   else T.viv.forEach(v=>{ const i=v.int||{}, u=i.uc!=null?i.uc:(v.r[0]+v.r[2])/2, bajo=i.abajo!=null?i.abajo:v.r[1]<.1, vv=bajo?v.r[1]+.8:v.r[3]-1.9; h+='<text x="'+Math.max(1.4,Math.min(F.W-1.4,u)).toFixed(2)+'" y="'+Yv(F,vv).toFixed(2)+'" font-size="1.5" font-family="'+FD+'" font-weight="700" text-anchor="middle" fill="'+NEGRO+'" stroke="#fff" stroke-width=".4" paint-order="stroke">'+v.tipo+'</text>'; });
   return h; }
@@ -10027,6 +10109,7 @@ function opciones(){
       +'<p>Zaguán de '+(z?nf(z[3],1):'—')+' m · escalera con luz de '+esc(I.luz||'—')+'</p>'
       +'<p>Pasillo común de '+nf(I.comunL||0,1)+' m · pasillo interior medio de '+nf(I.pasL||0,1)+' m</p>'
       +'<p>'+r.Q.viv+' viviendas · '+r.Q.plazas+' plazas de '+r.Q.necesarias+'</p>'
+      +(T.sinAcceso?'<p><span class="chip nocumple">No resuelve el acceso a '+T.sinAcceso+' vivienda'+(T.sinAcceso>1?'s':'')+'</span></p>':T.comun&&T.comun.length?'<p>Con pasillo común dibujado</p>':'')
       +(T.viv.some(v=>v.dc)?(n=>'<p>DC-09: <span class="chip '+(n?'nocumple':'cumple')+'">'+(n?n+' de '+T.viv.length+' viviendas no cumplen':'las '+T.viv.length+' viviendas cumplen')+'</span></p>')(T.viv.filter(v=>(v.dc||[]).some(x=>x.e==='no')).length+((T.dcEd||[]).some(x=>x.e==='no')?1:0)):'')
       +'<button data-k="'+k+'"'+(sel?' disabled':'')+'>'+(sel?'Opción elegida':'Usar esta opción')+'</button></div>'; }
   $('ops').innerHTML=h;
