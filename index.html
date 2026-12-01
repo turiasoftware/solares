@@ -9110,8 +9110,8 @@ const Vivo=(()=>{
   return {porRC,porPunto,porDireccion,monta,buscaCalle,pal,leePlano,plano,bonito,solares,zonaD};
 })();
 
-const recientes=id=>{ try{ return JSON.parse(localStorage.getItem('solares-vivo-'+id)||'[]'); }catch(e){ return []; } };
-const guardaRec=(id,l)=>{ try{ localStorage.setItem('solares-vivo-'+id,JSON.stringify(l.slice(0,6))); }catch(e){} };
+const recientes=id=>{ try{ localStorage.removeItem('solares-vivo-'+id); return JSON.parse(localStorage.getItem('solares-vivo2-'+id)||'[]'); }catch(e){ return []; } };
+const guardaRec=(id,l)=>{ try{ localStorage.setItem('solares-vivo2-'+id,JSON.stringify(l.slice(0,6))); }catch(e){} };
 const bmsg=(t,mal)=>{ const e=$('bmsg'); e.hidden=!t; e.className='note'+(mal?' mal':''); if(typeof t==='string') e.textContent=t; };
 function pintaSitios(){ $('tabsSitio').innerHTML=DATOS.sitios.map((s,i)=>'<button data-i="'+i+'">'+esc(s.nombre)+'<small>'+esc(s.tipo)+'</small></button>').join('');
   $('tabsSitio').querySelectorAll('button').forEach(b=>b.onclick=()=>sitio(+b.dataset.i)); }
